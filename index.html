@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dinner">
+<meta name="theme-color" content="#c7361d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>What should I make for dinner?</title>
+<meta name="claude:search" content="A dinner decider quiz with a cartoon chef who talks back, sound effects, a swipe mode (swipe dishes like a dating app), a dinner roulette, cooking mode with timers, a personal cookbook with star ratings and badges to unlock, plus a 'craving something?' search box (type a dish or ingredients in English, German, Italian or French),  over 110 dishes and an ingredient picker of about 200 things (vegetables like beetroot, fruit, meat, fish, cheese, grains, spices, sauces); the chef can invent a recipe from your picks, and you can change any dish: swap an ingredient, the meat or fish, or make it vegetarian, vegan, spicier, milder, cheesier or lighter. answer up to fourteen picture questions about time, hunger, diet, foods you never want, warm or cold, kind of dish, taste, cuisine, oven or stove, effort and how many people are eating, and it picks a dinner with a full ingredient list and step-by-step recipe. Tomato-red header with a plate that fills up as you answer, a chef who reacts to every answer, and a slot-machine reveal with confetti. Like a recipe finder or a what-to-cook generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1d1512,#f4ece8);--mute:light-dark(#6d5f59,#b9aaa3);--red:#c7361d;--redd:light-dark(#a92b15,#e0563b);--band:light-dark(#c7361d,#7d2010);--mus:#f2b632;--line:light-dark(#eadfd9,#3a2e29);--soft:light-dark(#fbf3ef,#221a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:#fff;padding:calc(28px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 34px calc(16px + env(safe-area-inset-left))}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;gap:22px;align-items:center;padding:0}
+header h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+header p{margin:8px 0 0;opacity:.92}
+#plate{flex:none;width:clamp(110px,26vw,170px);height:auto}
+main{padding:26px 0 calc(60px + env(safe-area-inset-bottom))}
+.count{color:var(--mute);font-size:14px;margin:0 0 6px}
+#q h2{font-size:clamp(26px,4.6vw,34px);margin-bottom:6px}
+#q .hint{color:var(--mute);margin:0 0 18px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 18px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:600 17px Inter,sans-serif;text-align:left;cursor:pointer}
+.opt small{font-weight:400;color:var(--mute);font-size:14px}
+.opt:hover{border-color:var(--red)}
+.opt.on{border-color:var(--red);background:var(--soft)}
+.opt:focus-visible,button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.nav{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid var(--red);background:var(--red);color:#fff;font:700 16px Outfit,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--redd)}
+#res h2{font-size:clamp(32px,6vw,46px);margin:4px 0 10px}
+.kicker{color:var(--redd);font-weight:600;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);margin:0 0 14px;font-size:15px}
+.facts b{color:var(--ink)}
+.why{border-left:4px solid var(--mus);padding:4px 0 4px 14px;margin:0 0 26px}
+#res h3{font-size:24px;margin:28px 0 10px}
+ul.ing{padding-left:20px;margin:0}
+ul.ing li{margin:4px 0}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+ol.steps li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:700 15px Outfit,sans-serif}
+ol.steps li.done{color:var(--mute);text-decoration:line-through}
+ol.steps li.done::before{background:var(--mute);content:"\2713"}
+.tip{background:var(--soft);padding:14px 16px;border-radius:12px;margin-top:18px}
+.alts a{color:var(--redd);font-weight:600;cursor:pointer;text-decoration:underline}
+.note{color:var(--mute);font-size:14px;margin-top:8px}
+
+.pic,.dish span{font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;line-height:1}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{flex-direction:column;justify-content:center;text-align:center;min-height:132px;padding:14px 10px;position:relative}
+.opt .pic{font-size:46px}
+.opt .lab{display:flex;flex-direction:column;gap:2px}
+.opt small{display:block}
+.opts.multi .opt.on{border-color:#b3261e;background:light-dark(#fdecea,#3a1714)}
+.opts.multi .opt.on .pic{filter:grayscale(1);opacity:.45}
+.opts.multi .opt.on .lab{text-decoration:line-through}
+.opt .x{display:none;position:absolute;top:8px;right:10px;color:#b3261e;font-weight:800;font-size:20px}
+.opts.multi .opt.on .x{display:block}
+@media(min-width:640px){.opts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dish{position:relative;width:min(240px,60vw);margin:0 auto 10px}
+.dish svg{width:100%;display:block}
+.dish span{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(44px,12vw,64px);letter-spacing:-6px}
+
+.quip{min-height:1.6em;margin:0 0 4px;font:700 17px Outfit,sans-serif;color:var(--redd)}
+.quip.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.opt{transition:transform .12s}
+.opt:active{transform:scale(.94)}
+.opt:hover .pic{animation:wig .5s ease}
+@keyframes wig{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.slot{text-align:center;padding-top:10px}
+.spinning svg{animation:spinp 1.1s linear infinite}
+@keyframes spinp{to{transform:rotate(360deg)}}
+#res>.dish{animation:land .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes land{0%{transform:scale(.4) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.conf i{position:absolute;top:-30px;width:10px;height:14px;border-radius:2px;font-style:normal;font-size:26px;animation:fall linear forwards}
+.conf i.pic{width:auto;height:auto}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.quip.pop,.opt:hover .pic,.spinning svg,#res>.dish{animation:none}}
+
+.pickwrap input{width:100%;min-height:48px;font:16px Inter,sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);position:sticky;top:8px;z-index:2}
+.chosen{color:var(--mute);font-size:14px;margin:8px 0 0}
+.grp{font-size:20px;margin:20px 0 8px}
+.opts.small{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.small .opt{min-height:88px;padding:8px 6px;font-size:14px}
+.opts.small .opt .pic{font-size:30px}
+.opts.small .opt.on{border-color:#2e7d32;background:light-dark(#e8f5e9,#173a1c)}
+.opts.small .opt.on::after{content:"✓";position:absolute;top:4px;right:8px;color:#2e7d32;font-weight:800}
+.opt.off{opacity:.35;cursor:not-allowed}
+@media(min-width:640px){.opts.small{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tag{display:inline-block;background:var(--mus);color:#1d1512;font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px;margin:0 0 10px}
+.more a{color:var(--redd);font-weight:600}
+#q.picking .nav{position:sticky;bottom:0;background:var(--bg);padding:10px 0;margin-top:10px;border-top:1px solid var(--line);z-index:3}
+
+ul.ing li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0}
+ul.ing{list-style:none;padding:0}
+ul.ing li span{flex:1}
+.swapb{flex:none;min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);color:var(--redd);font:600 14px Inter,sans-serif;cursor:pointer}
+#swapbox{margin:16px 0;padding:14px;border:2px solid var(--mus);border-radius:14px;background:var(--soft)}
+#swapbox p{margin:0 0 10px}
+#swapbox input{width:100%;min-height:46px;font:16px Inter,sans-serif;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+.tweaks{display:flex;flex-wrap:wrap;gap:8px}
+.tw{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.tw:hover{border-color:var(--red)}.tw .pic{font-size:20px}
+.changes{background:light-dark(#fff6dc,#2c2412);padding:12px 14px;border-radius:12px;margin-top:16px}
+.changes a{color:var(--redd);font-weight:600;cursor:pointer;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font:700 16px Outfit,sans-serif;z-index:10;margin:0}
+.toast.pop{animation:tpop .35s ease}
+@keyframes tpop{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+
+#crave{margin-bottom:26px}
+#crave h2{font-size:clamp(24px,4.4vw,30px);margin-bottom:6px}
+#crave .hint{color:var(--mute);margin:0 0 12px}
+.craverow{display:flex;gap:8px}
+.craverow input{flex:1;min-height:52px;font:16px Inter,sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.craverow input:focus{border-color:var(--red);outline:none}
+#craveres .note{margin:12px 0 6px}
+#craveres .note a{color:var(--redd);font-weight:600}
+.crv{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;margin:6px 0;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:700 17px Outfit,sans-serif;text-align:left;cursor:pointer}
+.crv:hover{border-color:var(--red)}
+.crv .pic{font-size:30px;flex:none}
+.crv small{display:block;font:400 14px Inter,sans-serif;color:var(--mute)}
+.or{text-align:center;color:var(--mute);margin:22px 0 0;display:flex;align-items:center;gap:12px}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+
+.mute{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);font-size:20px;cursor:pointer;font-family:'Noto Color Emoji',sans-serif}
+header{position:relative}
+.chefbar{display:flex;align-items:flex-end;gap:10px;margin:4px 0 10px}
+#chef{width:72px;height:72px;flex:none}
+#chef .e,#chef .m{display:none}
+#chef[data-mood=happy] .e-n,#chef[data-mood=happy] .m-s,#chef[data-mood=yum] .e-h,#chef[data-mood=yum] .m-y,#chef[data-mood=wow] .e-w,#chef[data-mood=wow] .m-o,#chef[data-mood=sad] .e-n,#chef[data-mood=sad] .m-d,#chef[data-mood=think] .e-n,#chef[data-mood=think] .m-t{display:inline}
+#chef.bob{animation:bob .5s ease}
+@keyframes bob{30%{transform:translateY(-8px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.bubble{position:relative;background:var(--soft);border:2px solid var(--line);border-radius:16px 16px 16px 4px;padding:8px 14px;margin:0 0 18px;min-height:0}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.mode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;min-height:110px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:700 15px Outfit,sans-serif;cursor:pointer;text-align:center}
+.mode:hover{border-color:var(--red);transform:translateY(-2px)}
+.mode .pic{font-size:34px}.mode small{display:block;font:400 12.5px Inter,sans-serif;color:var(--mute)}
+@media(max-width:420px){.modes{grid-template-columns:1fr}.mode{flex-direction:row;min-height:60px;text-align:left;padding:10px 14px;gap:14px}}
+.swh{text-align:center;font-size:30px;margin-bottom:10px}
+.swstage{display:grid;place-items:center;min-height:430px;overflow:hidden;padding:8px}
+.swcard{position:relative;width:min(340px,100%);min-height:400px;padding:24px 18px;border-radius:22px;background:var(--bg);border:2px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.12);text-align:center;touch-action:pan-y;user-select:none;cursor:grab;transition:transform .25s,opacity .25s}
+.swcard .big{display:block;font-size:84px;margin:10px 0 14px}
+.swcard h2{font-size:26px;margin-bottom:10px}
+.swcard .facts{justify-content:center}
+.swcard.out.r{transform:translateX(130%) rotate(25deg);opacity:0}.swcard.out.l{transform:translateX(-130%) rotate(-25deg);opacity:0}
+.stamp{position:absolute;top:22px;font:800 30px Outfit,sans-serif;padding:2px 12px;border:4px solid;border-radius:10px;opacity:0;transition:opacity .15s}
+.stamp.yes{left:18px;color:#2e7d32;transform:rotate(-14deg)}.stamp.no{right:18px;color:#c62828;transform:rotate(14deg)}
+.lean-r .stamp.yes,.out.r .stamp.yes,.lean-l .stamp.no,.out.l .stamp.no{opacity:1}
+.swbtns{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:8px}
+.round{width:68px;height:68px;border-radius:50%;border:3px solid;background:var(--bg);font-size:30px;cursor:pointer}
+.round.no{color:#c62828;border-color:#c62828}.round.yes{color:#2e7d32;border-color:#2e7d32}
+.round:active{transform:scale(.9)}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bdg{padding:10px 6px;border-radius:12px;background:var(--soft);text-align:center;opacity:.55}
+.bdg.got{opacity:1;background:light-dark(#fff3cf,#3a2f12)}
+.bdg .pic{font-size:30px;display:block}.bdg b{display:block;font-size:14px}.bdg small{display:block;font-size:12.5px;color:var(--mute)}
+.badgepop{position:fixed;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#1d1512;color:#fff;padding:10px 18px;border-radius:16px;z-index:12;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.badgepop .pic{font-size:34px}
+.badgepop.slide{animation:bslide .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bslide{from{transform:translate(-50%,-120%)}to{transform:translate(-50%,0)}}
+.nav.top{margin:0 0 6px}
+.faved{background:light-dark(#fdecea,#3a1714)!important}
+#cook{position:fixed;inset:0;background:var(--bg);z-index:11;overflow:auto}
+.cookin{max-width:680px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
+.cooktop{display:flex;justify-content:space-between;align-items:center;font:700 18px Outfit,sans-serif}
+.cooktop button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.ctimers{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tmr{background:var(--mus);color:#1d1512;font:700 16px Outfit,sans-serif;padding:6px 8px 6px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.tmr button{border:0;background:rgba(0,0,0,.12);border-radius:50%;width:28px;height:28px;cursor:pointer}
+.tmr.ring{background:#c62828;color:#fff;animation:pop .6s infinite}
+#cookbody{flex:1}
+.cstep{color:var(--redd);font-weight:700;margin:10px 0 6px}
+.dots{display:flex;gap:6px;margin-bottom:18px}.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}.dots i.d{background:var(--mute)}.dots i.c{background:var(--red)}
+.ctext{font:600 clamp(22px,5vw,30px)/1.35 Outfit,sans-serif;margin:0 0 22px}
+.stars{display:flex;justify-content:center;gap:6px}.stars button{font-size:40px;background:none;border:0;color:var(--mus);cursor:pointer;min-width:48px;min-height:48px}
+@media(prefers-reduced-motion:reduce){#chef.bob,.badgepop.slide,.tmr.ring{animation:none}.swcard{transition:none}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){#arc{transition:stroke-dashoffset .5s ease}}
+@media(max-width:480px){header .wrap{flex-direction:row-reverse}}
+</style>
+</head>
+<body>
+<header><button id="mute" class="mute" aria-label="Sound on or off">🔊</button><div class="wrap">
+  <svg id="plate" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="92" fill="#fff"/>
+    <circle cx="100" cy="100" r="72" fill="none" stroke="#f0e4de" stroke-width="3"/>
+    <circle id="arc" cx="100" cy="100" r="48" fill="none" stroke="#f2b632" stroke-width="96" stroke-dasharray="301.6" stroke-dashoffset="301.6" transform="rotate(-90 100 100)" opacity=".95"/>
+    <circle cx="100" cy="100" r="72" fill="none" stroke="#c7361d" stroke-width="2" opacity=".25"/>
+    <text id="ptxt" x="100" y="109" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="26" fill="#a92b15">0</text>
+  </svg>
+  <div><h1>What should I make for dinner?</h1><p>Answer the chef’s silly questions, pick anything you want to cook with, watch the dinner slot machine spin, and get your meal with a shopping list and recipe.</p></div>
+</div></header>
+<main class="wrap">
+  <section id="crave">
+    <h2>Craving something specific?</h2>
+    <p class="hint">Type a dish or some ingredients, in any language you like: <i>pasta e ceci</i>, <i>Kartoffelsuppe</i>, <i>chicken curry</i>, <i>something with beetroot</i>…</p>
+    <form id="craveform" class="craverow"><input id="cravein" type="search" placeholder="I'm craving…" autocomplete="off"><button class="btn" type="submit">Find it</button></form>
+    <div id="craveres"></div>
+    <div class="modes">
+      <button class="mode" id="m-swipe"><span class="pic">👆</span><span>Swipe mode<small>Swipe dishes left or right</small></span></button>
+      <button class="mode" id="m-roul"><span class="pic">🎰</span><span>Can’t decide?<small>Spin the dinner roulette</small></span></button>
+      <button class="mode" id="m-book"><span class="pic">📖</span><span>My cookbook<small id="bookn"></small></span></button>
+    </div>
+    <p class="or">or let Chef Pepe ask you questions</p>
+  </section>
+  <section id="q">
+    <p class="count" id="count"></p>
+    <div class="chefbar"><svg id="chef" data-mood="happy" viewBox="0 0 100 100" aria-hidden="true"><path d="M27 40 Q18 20 38 21 Q44 5 60 14 Q80 8 75 31 Q83 38 73 41 Z" fill="#fff" stroke="#d9cfc9" stroke-width="2"/><rect x="29" y="35" width="44" height="10" rx="4" fill="#fff" stroke="#d9cfc9" stroke-width="2"/><circle cx="51" cy="66" r="25" fill="#f4c7a1"/><circle cx="36" cy="72" r="4" fill="#f29a8a" opacity=".6"/><circle cx="66" cy="72" r="4" fill="#f29a8a" opacity=".6"/><g class="e e-n"><circle cx="42" cy="61" r="3.2" fill="#2b1d16"/><circle cx="60" cy="61" r="3.2" fill="#2b1d16"/></g><g class="e e-h" fill="none" stroke="#2b1d16" stroke-width="2.6" stroke-linecap="round"><path d="M38 62 Q42 57 46 62"/><path d="M56 62 Q60 57 64 62"/></g><g class="e e-w"><circle cx="42" cy="60" r="5" fill="#fff" stroke="#2b1d16" stroke-width="2"/><circle cx="60" cy="60" r="5" fill="#fff" stroke="#2b1d16" stroke-width="2"/><circle cx="42" cy="60" r="2.2" fill="#2b1d16"/><circle cx="60" cy="60" r="2.2" fill="#2b1d16"/></g><path d="M39 71 Q45 66 51 70 Q57 66 63 71 Q57 74 51 72 Q45 74 39 71Z" fill="#5b3a29"/><path class="m m-s" d="M43 77 Q51 84 59 77" fill="none" stroke="#2b1d16" stroke-width="2.6" stroke-linecap="round"/><ellipse class="m m-o" cx="51" cy="80" rx="4.5" ry="5.5" fill="#7a2a1a"/><path class="m m-d" d="M43 82 Q51 75 59 82" fill="none" stroke="#2b1d16" stroke-width="2.6" stroke-linecap="round"/><g class="m m-y"><path d="M43 77 Q51 84 59 77" fill="none" stroke="#2b1d16" stroke-width="2.6" stroke-linecap="round"/><path d="M53 80 Q56 88 60 82" fill="#ec6f7f"/></g><path class="m m-t" d="M45 80 L57 79" stroke="#2b1d16" stroke-width="2.6" stroke-linecap="round"/></svg><p id="quip" class="quip bubble" aria-live="polite">Hi! I'm Chef Pepe. Let's find your dinner!</p></div>
+    <h2 id="qt"></h2>
+    <p class="hint" id="qh"></p>
+    <div class="opts" id="opts"></div>
+    <div class="nav"><button class="btn" id="next" hidden>Next</button><button class="btn ghost" id="back">Back</button></div>
+  </section>
+  <section id="res" hidden></section>
+  <section id="swipe" hidden><p class="count" id="swc"></p><h2 class="swh">Yum or nah?</h2><div class="swstage"><div id="swcard" class="swcard"></div></div><div class="swbtns"><button class="round no" id="swno" aria-label="Nah">✕</button><button class="btn ghost" id="swdone">Done</button><button class="round yes" id="swyes" aria-label="Yum">♥</button></div><p class="note" style="text-align:center">Drag the card, tap the buttons or use the arrow keys.</p></section>
+  <section id="book" hidden></section>
+  <p id="toast" class="toast" hidden aria-live="polite"></p>
+  <div id="badge" class="badgepop" hidden aria-live="polite"></div>
+  <div id="cook" hidden role="dialog" aria-label="Cooking mode"><div class="cookin"><div class="cooktop"><b>Cooking mode</b><button id="cclose" aria-label="Close">✕</button></div><div id="ctimers" class="ctimers"></div><div id="cookbody"></div><div class="nav"><button class="btn ghost" id="cprev">Back</button><button class="btn" id="cnext">Next step</button></div></div></div>
+</main>
+<script>
+{
+const Q=[
+ {k:'time',t:'How long until you get hangry?',h:'From starting to cook until it is on the table.',o:[['15','About 15 minutes','in a hurry','⏱️'],['30','About 30 minutes','','🕧'],['60','Up to an hour','','🕐'],['999','All evening','no rush','🛋️']]},
+ {k:'hunger',t:'On a scale from snack to horse: how hungry?',o:[['1','A little','something light','🥗'],['2','Normal hungry','','🍽️'],['3','Starving','I could eat a horse','🐴']]},
+ {k:'diet',t:'Team meat, team fish or team veggie?',o:[['any','I eat everything','','🍱'],['meat','I want meat','','🍗'],['fish','Fish or seafood','','🐟'],['veg','Vegetarian','','🥕'],['vegan','Vegan','no animal products','🌱']]},
+ {k:'mt',t:'Pick your protein fighter',when:a=>a.diet==='meat',o:[['chicken','Chicken','','🐔'],['beef','Beef','','🐄'],['pork','Pork, bacon or sausage','','🥓'],['any','Any meat','','🍖']]},
+ {k:'no',multi:1,t:'What is BANNED from your plate?',h:'Tap everything you hate or can\u2019t eat. The chef will throw it out the window.',o:[['mushroom','Mushrooms','','🍄'],['cheese','Cheese','','🧀'],['tomato','Tomatoes','','🍅'],['onion','Onions','','🧅'],['garlic','Garlic','','🧄'],['spicy','Spicy food','','🌶️'],['fish','Fish or seafood','','🦐'],['egg','Eggs','','🥚'],['cream','Cream or milk','','🥛'],['beans','Beans or chickpeas','','🫘'],['coconut','Coconut','','🥥'],['pork','Pork','','🐖'],['nuts','Nuts','','🥜']]},
+ {k:'want',pick:1,multi:1,t:'What would you LIKE to have?',h:'Tap anything you want in your dinner: veggies, fruit, meat, cheese, spices, sauces… Search to find things fast. The chef can even invent a recipe from your picks.',o:[]},
+ {k:'w',t:'Hot stuff or cool stuff?',o:[['warm','Something warm','','🔥'],['cold','Cold and fresh','','🧊'],['any','Doesn\u2019t matter','','🤷']]},
+ {k:'kind',t:'What shape should dinner be?',o:[['pasta','Pasta or noodles','','🍝'],['bowl','A bowl with rice','','🍛'],['soup','Soup','','🍲'],['bread','In bread or a wrap','burger, tacos…','🌮'],['oven','Out of the oven','pizza, bakes…','🍕'],['plate','Meat or fish with sides','a classic plate','🥩'],['salad','A big salad','','🥗'],['any','Surprise me','','🎲']]},
+ {k:'base',t:'Open the fridge. What stares back at you?',h:'Pick the thing you most want to use up.',o:[['pasta','Pasta or noodles','','🍝'],['rice','Rice','','🍚'],['potato','Potatoes or gnocchi','','🥔'],['bread','Bread or tortillas','','🍞'],['eggs','Eggs','','🥚'],['any','No idea, I can shop','','🛒']]},
+ {k:'fl',t:'What is your tongue asking for?',o:[['creamy','Cheesy and creamy','','🧀'],['tomato','Tomato sauce','','🍅'],['spicy','Hot and spicy','','🌶️'],['fresh','Fresh and lemony','','🍋'],['umami','Salty, soy, savoury','','🥢'],['butter','Simple and buttery','','🧈'],['any','Anything','','😋']]},
+ {k:'adv',t:'How adventurous is your stomach?',o:[['0','Classics only','something I know','🏠'],['1','A bit of both','','⚖️'],['2','Surprise me with something new','creative and different','🚀']]},
+ {k:'mood',t:'What kind of evening is this?',o:[['cozy','Cozy night in','','🛋️'],['fresh','Healthy and light','','💪'],['fancy','Impress someone','','✨'],['any','Just a normal dinner','','🏠']]},
+ {k:'cuis',t:'Where are we flying tonight?',o:[['ita','Italian','','🇮🇹'],['asia','Asian','Chinese, Japanese, Thai, Indian','🥢'],['euro','Swiss and European','','🇨🇭'],['mex','Mexican and American','','🇲🇽'],['any','Surprise me','','🌍']]},
+ {k:'ov',t:'Stove or oven?',o:[['stove','Only the stove','','🍳'],['oven','I want to use the oven','','♨️'],['any','Doesn\u2019t matter','','🤷']]},
+ {k:'eff',t:'How much of a chef are you feeling?',o:[['1','As little as possible','one pan, easy','🧽'],['2','Normal','','👌'],['3','I like cooking','bring it on','👨‍🍳']]},
+ {k:'ppl',t:'How many hungry mouths?',h:'The ingredient amounts change to fit.',o:[['1','Just me','','🧍'],['2','Two','','👫'],['4','Four','','👨‍👩‍👧‍👦'],['6','Six','a party','🎉']]}
+];
+// d: diet (meat|fish|veg|vegan), b: bases, m: moods, c: cuisine, t: minutes, f: fill 1-3, e: effort 1-3. Amounts are for 2 people.
+const D=[
+{n:'Spaghetti aglio e olio',d:'vegan',b:['pasta'],m:['cozy','spicy'],c:'ita',t:15,f:2,e:1,
+ i:['200 g spaghetti','4 cloves garlic, thinly sliced','5 tbsp olive oil','1 dried chilli, crumbled (or chilli flakes)','1 handful parsley, chopped','Salt, parmesan if you like'],
+ s:['Boil the spaghetti in well-salted water.','While it cooks, warm the olive oil in a big pan on low heat with the garlic and chilli. Let the garlic turn light golden, not brown.','Before draining, keep a cup of the pasta water.','Put the spaghetti in the pan with a splash of pasta water and toss hard for 1 minute until glossy.','Add parsley, salt to taste, and parmesan on top if you eat it.'],
+ tip:'The pasta water makes the oil cling to the spaghetti, so do not skip it.'},
+{n:'Pasta al pomodoro',d:'veg',b:['pasta'],m:['cozy','fresh'],c:'ita',t:25,f:2,e:1,
+ i:['200 g pasta','1 can (400 g) chopped tomatoes','2 cloves garlic','3 tbsp olive oil','1 handful basil','1 pinch sugar','Salt, pepper, parmesan'],
+ s:['Put the pasta water on to boil.','Fry the sliced garlic gently in olive oil for 1 minute.','Add the tomatoes, sugar, salt and pepper and simmer for 15 minutes.','Cook the pasta and drain it, keeping a little water.','Mix pasta and sauce, tear in basil, top with parmesan.'],
+ tip:'Leave out the parmesan and it is vegan.'},
+{n:'Spaghetti carbonara',d:'meat',b:['pasta','eggs'],m:['cozy'],c:'ita',t:20,f:3,e:2,
+ i:['200 g spaghetti','100 g guanciale or bacon, in strips','2 eggs + 1 extra yolk','50 g pecorino or parmesan, grated','Lots of black pepper'],
+ s:['Boil the spaghetti in salted water.','Fry the bacon in a dry pan until crispy, then take the pan off the heat.','Whisk the eggs, yolk, cheese and pepper in a bowl.','Drain the pasta (keep a cup of water) and put it into the bacon pan, off the heat.','Pour in the egg mix and stir fast, adding pasta water spoon by spoon until creamy. No cream needed.'],
+ tip:'The pan must be off the heat, or the eggs scramble.'},
+{n:'Penne all\u2019arrabbiata',d:'vegan',b:['pasta'],m:['spicy'],c:'ita',t:25,f:2,e:1,
+ i:['200 g penne','1 can (400 g) chopped tomatoes','3 cloves garlic','1 to 2 dried chillies','3 tbsp olive oil','Parsley, salt'],
+ s:['Start the pasta water.','Fry garlic and crumbled chilli in olive oil for 1 minute.','Add tomatoes and salt, simmer 12 to 15 minutes until thick.','Cook and drain the penne, mix it into the sauce.','Finish with parsley.']},
+{n:'Creamy lemon salmon pasta',d:'fish',b:['pasta'],m:['fancy','fresh'],c:'ita',t:25,f:2,e:2,
+ i:['200 g tagliatelle or penne','250 g salmon fillet, in cubes','150 ml cream','1 lemon (zest and juice)','1 handful spinach or dill','1 clove garlic','Salt, pepper'],
+ s:['Cook the pasta.','Fry the salmon cubes in a little oil for 3 minutes, then take them out.','In the same pan soften the garlic, add cream and lemon zest, and simmer 2 minutes.','Add the spinach, the salmon and a squeeze of lemon juice.','Toss with the drained pasta, season with salt and pepper.']},
+{n:'\u00c4lplermagronen',d:'veg',b:['pasta','potato'],m:['cozy'],c:'euro',t:35,f:3,e:2,
+ i:['200 g short pasta (Hörnli or macaroni)','2 potatoes, in small cubes','150 ml cream','100 g mountain cheese (Gruyère), grated','2 onions, in rings','1 tbsp butter','Apple sauce (Apfelmus) to serve','Salt, pepper, nutmeg'],
+ s:['Boil the potatoes in salted water for 5 minutes, then add the pasta and cook both together until done.','Meanwhile fry the onion rings slowly in butter for 15 minutes until golden brown.','Drain pasta and potatoes, put them back in the pot.','Stir in cream and cheese on low heat until it melts; season with salt, pepper and nutmeg.','Serve with the onions on top and apple sauce on the side.'],
+ tip:'Swiss alpine classic. Add bacon cubes if you are not vegetarian.'},
+{n:'R\u00f6sti with fried egg',d:'veg',b:['potato','eggs'],m:['cozy'],c:'euro',t:40,f:2,e:2,
+ i:['600 g waxy potatoes (best boiled the day before)','2 tbsp butter or oil','2 eggs','Salt, pepper','Chives'],
+ s:['Peel and coarsely grate the potatoes; season with salt and pepper.','Heat the butter in a non-stick pan, add the potatoes and press them flat.','Fry on medium heat for 12 to 15 minutes until a golden crust forms.','Flip it with a plate (slide out, turn over, slide back) and fry the other side 10 minutes.','Fry the eggs and lay them on top, sprinkle chives.'],
+ tip:'If you only have raw potatoes, squeeze the grated potato in a towel first so it gets crispy.'},
+{n:'Z\u00fcrcher Geschnetzeltes',d:'meat',b:['rice','potato'],m:['fancy','cozy'],c:'euro',t:35,f:3,e:2,
+ i:['300 g veal or chicken, in thin strips','200 g mushrooms, sliced','1 onion, finely chopped','100 ml white wine or stock','150 ml cream','1 tbsp flour','Parsley, salt, pepper','Rice or rösti to serve'],
+ s:['Start the rice (or rösti).','Dust the meat with flour and fry it in very hot oil in two batches, 1 to 2 minutes each. Take out.','Fry onion and mushrooms in the same pan for 5 minutes.','Pour in the wine or stock and let it bubble 1 minute, then add cream and simmer 3 minutes.','Put the meat back just to heat through, season and add parsley.']},
+{n:'Cheese fondue',d:'veg',b:['bread'],m:['cozy','fancy'],c:'euro',t:30,f:3,e:2,
+ i:['400 g ready fondue mix, or 200 g Gruyère + 200 g Vacherin','1 clove garlic, cut in half','150 ml white wine (or apple juice for no alcohol)','1 tsp cornflour','1 baguette or half-white bread, in cubes','Pepper, nutmeg','Pickles and small potatoes on the side'],
+ s:['Rub the inside of the pot (caquelon) with the garlic.','Heat the wine, then add the grated cheese bit by bit, stirring in a figure eight.','Mix the cornflour with a little wine and stir it in when the cheese has melted, so it gets smooth.','Season with pepper and nutmeg.','Put the pot on the burner at the table and dip the bread cubes.']},
+{n:'Oven raclette',d:'veg',b:['potato'],m:['cozy'],c:'euro',t:30,f:3,e:1,
+ i:['600 g small potatoes','250 g raclette cheese, in slices','Pickled onions and gherkins','Paprika, pepper'],
+ s:['Boil the potatoes in their skins for about 20 minutes.','Heat the oven grill to high.','Halve the potatoes, put them in an oven dish and cover them with cheese.','Grill for 3 to 5 minutes until the cheese bubbles.','Sprinkle paprika and pepper, eat with the pickles.']},
+{n:'Egg fried rice',d:'veg',b:['rice','eggs'],m:['cozy'],c:'asia',t:15,f:2,e:1,
+ i:['2 bowls cooked rice (best cold, from yesterday)','3 eggs','2 spring onions','1 handful frozen peas','2 tbsp soy sauce','1 tsp sesame oil','1 tbsp oil'],
+ s:['Heat the oil in a pan or wok until very hot.','Scramble the eggs quickly, then push them to the side.','Add the rice and fry it, pressing it down, for 3 to 4 minutes.','Add peas, soy sauce and spring onions and mix everything with the eggs.','Finish with sesame oil.'],
+ tip:'Freshly cooked rice gets mushy. Spread it on a plate to cool first if that is all you have.'},
+{n:'Chicken teriyaki bowl',d:'meat',b:['rice'],m:['cozy','fresh'],c:'asia',t:30,f:3,e:2,
+ i:['150 g rice','2 chicken thighs, in pieces','3 tbsp soy sauce','2 tbsp honey','1 tbsp rice vinegar','1 tsp grated ginger','Cucumber, carrot, sesame seeds'],
+ s:['Cook the rice.','Mix soy sauce, honey, vinegar and ginger.','Fry the chicken 6 to 8 minutes until golden and cooked through.','Pour in the sauce and let it bubble until thick and sticky.','Serve on rice with sliced cucumber and carrot and sesame seeds.']},
+{n:'Thai red curry with tofu',d:'vegan',b:['rice'],m:['spicy','fresh'],c:'asia',t:30,f:2,e:2,
+ i:['150 g jasmine rice','200 g firm tofu, in cubes','1 can (400 ml) coconut milk','2 tbsp red curry paste','1 bell pepper, 1 courgette or broccoli','1 lime','Soy sauce, basil or coriander'],
+ s:['Cook the rice.','Fry the tofu cubes until golden and set aside.','Fry the curry paste in a little oil for 1 minute, then add coconut milk.','Add the vegetables and simmer 8 minutes.','Add tofu, a squeeze of lime and soy sauce to taste; top with herbs.'],
+ tip:'Check the curry paste label: some contain shrimp.'},
+{n:'Chicken curry',d:'meat',b:['rice'],m:['spicy','cozy'],c:'asia',t:45,f:3,e:2,
+ i:['150 g basmati rice','300 g chicken, in pieces','1 onion, 2 cloves garlic, 1 piece ginger','2 tbsp curry powder or garam masala','1 can (400 g) tomatoes','100 ml cream or coconut milk','Coriander, salt'],
+ s:['Fry the chopped onion for 8 minutes until soft and golden.','Add garlic, ginger and spices and fry 1 minute.','Add the chicken and brown it.','Add tomatoes and simmer 20 minutes; cook the rice meanwhile.','Stir in cream, season with salt, scatter coriander.']},
+{n:'Chana masala',d:'vegan',b:['rice','bread'],m:['spicy','cozy'],c:'asia',t:35,f:3,e:1,
+ i:['1 can (400 g) chickpeas','1 can (400 g) tomatoes','1 onion, 2 cloves garlic, ginger','1 tbsp garam masala, 1 tsp cumin, 1 tsp turmeric','1 chilli','Lemon, coriander','Rice or flatbread'],
+ s:['Fry the onion in oil until golden, about 8 minutes.','Add garlic, ginger, chilli and spices; fry 1 minute.','Add tomatoes and drained chickpeas, simmer 15 to 20 minutes.','Mash a few chickpeas to make it thicker.','Finish with lemon juice and coriander; serve with rice or flatbread.']},
+{n:'Quick ramen with soft egg',d:'veg',b:['pasta','eggs'],m:['cozy'],c:'asia',t:25,f:2,e:1,
+ i:['2 portions ramen or egg noodles','800 ml vegetable stock','2 tbsp soy sauce, 1 tbsp miso (optional)','2 eggs','Pak choi or spinach, mushrooms','Spring onion, sesame oil, chilli oil'],
+ s:['Boil the eggs for exactly 6.5 minutes, then put them in cold water and peel.','Heat the stock with soy sauce and miso.','Add mushrooms and greens for 2 minutes.','Cook the noodles separately and put them in bowls.','Pour over the soup, top with halved eggs, spring onion and a few drops of sesame or chilli oil.']},
+{n:'Shakshuka',d:'veg',b:['eggs','bread'],m:['spicy','cozy'],c:'world',t:30,f:2,e:1,
+ i:['4 eggs','1 can (400 g) tomatoes','1 red bell pepper, 1 onion, 2 cloves garlic','1 tsp cumin, 1 tsp paprika, chilli flakes','Feta and parsley','Bread to dip'],
+ s:['Fry onion and sliced pepper in oil for 8 minutes.','Add garlic and spices for 1 minute, then the tomatoes; simmer 10 minutes.','Make 4 hollows with a spoon and crack an egg into each.','Cover with a lid and cook 5 to 7 minutes until the whites are set but the yolks are runny.','Crumble feta and parsley on top, eat straight from the pan with bread.']},
+{n:'Cheese and herb omelette with salad',d:'veg',b:['eggs'],m:['fresh'],c:'euro',t:10,f:1,e:1,
+ i:['4 eggs','40 g grated cheese','Chives or parsley','1 tbsp butter','Salad leaves, olive oil, vinegar','Bread'],
+ s:['Whisk the eggs with salt, pepper and chopped herbs.','Melt the butter in a pan on medium heat and pour in the eggs.','Stir gently at first, then let it set for 1 minute.','Sprinkle the cheese on one half, fold it over and slide it onto a plate.','Serve with dressed salad leaves and bread.']},
+{n:'Chili con carne',d:'meat',b:['rice'],m:['spicy','cozy'],c:'mex',t:60,f:3,e:2,
+ i:['300 g minced beef','1 can kidney beans','1 can (400 g) tomatoes','1 onion, 2 cloves garlic, 1 bell pepper','1 tsp cumin, 1 tsp paprika, chilli to taste','150 g rice','Sour cream, cheese'],
+ s:['Fry the onion and pepper for 5 minutes.','Add the mince and brown it, breaking it up.','Add garlic and spices, then tomatoes and drained beans.','Simmer gently for 30 to 40 minutes; cook the rice in the meantime.','Serve with sour cream and grated cheese.'],
+ tip:'It tastes even better the next day, so make extra.'},
+{n:'Bean and cheese quesadillas',d:'veg',b:['bread'],m:['cozy'],c:'mex',t:15,f:2,e:1,
+ i:['4 tortillas','1 can black or kidney beans, drained','100 g grated cheese','1 small can sweetcorn','1 tsp cumin, chilli','Salsa, sour cream or avocado'],
+ s:['Mash the beans roughly with cumin and a little salt.','Spread beans on half of each tortilla, add corn and cheese, fold over.','Fry in a dry pan 2 to 3 minutes per side until crispy and the cheese melts.','Cut into triangles.','Dip in salsa, sour cream or mashed avocado.']},
+{n:'Chicken fajitas',d:'meat',b:['bread'],m:['spicy','fresh'],c:'mex',t:30,f:3,e:2,
+ i:['300 g chicken breast, in strips','2 bell peppers, 1 onion, in strips','1 tsp each paprika, cumin, garlic powder','1 lime','6 tortillas','Sour cream, salsa, cheese'],
+ s:['Mix the chicken with the spices, a squeeze of lime and a little oil.','Fry it in a very hot pan for 5 to 6 minutes, then take out.','Fry the peppers and onion 5 minutes so they still have some bite.','Put the chicken back and warm the tortillas in a dry pan.','Everyone fills their own tortillas at the table.']},
+{n:'Fish tacos with lime slaw',d:'fish',b:['bread'],m:['fresh','fancy'],c:'mex',t:30,f:2,e:2,
+ i:['300 g white fish (cod, pollock)','6 small tortillas','1/4 red or white cabbage, finely shredded','2 limes','3 tbsp yoghurt or mayonnaise','1 tsp paprika, 1 tsp cumin','Coriander, avocado'],
+ s:['Mix cabbage with the juice of one lime and salt; let it stand.','Mix yoghurt with a little lime juice for the sauce.','Season the fish with the spices and fry it 3 minutes per side, then break into pieces.','Warm the tortillas.','Fill with slaw, fish, sauce, avocado and coriander.']},
+{n:'Greek salad with pita',d:'veg',b:['bread'],m:['fresh'],c:'euro',t:15,f:1,e:1,
+ i:['3 tomatoes','1 cucumber','1/2 red onion','1 handful black olives','150 g feta','Olive oil, oregano','Pita bread'],
+ s:['Cut tomatoes and cucumber into chunks and the onion into thin rings.','Put them in a bowl with the olives.','Lay the feta on top in one block.','Drizzle with olive oil, sprinkle oregano, salt and pepper.','Toast the pita and eat it with the salad.'],
+ tip:'Add a can of chickpeas or tuna to make it more filling.'},
+{n:'Tomato soup with grilled cheese',d:'veg',b:['bread'],m:['cozy'],c:'euro',t:30,f:2,e:1,
+ i:['2 cans (800 g) tomatoes','1 onion, 1 clove garlic','400 ml vegetable stock','2 tbsp cream','4 slices bread, butter','80 g cheese (cheddar or Gruyère)'],
+ s:['Soften the onion and garlic in a little butter for 5 minutes.','Add tomatoes and stock, simmer 15 minutes.','Blend until smooth, stir in the cream, season.','Make sandwiches with cheese, butter the outsides and fry 3 minutes per side.','Cut into strips and dip in the soup.']},
+{n:'Oven salmon with potatoes and green beans',d:'fish',b:['potato'],m:['fresh','fancy'],c:'euro',t:40,f:2,e:1,
+ i:['2 salmon fillets','400 g small potatoes, halved','200 g green beans','1 lemon','2 tbsp olive oil','Dill or parsley, salt, pepper'],
+ s:['Heat the oven to 220 °C.','Toss the potatoes with oil and salt on a tray and roast 20 minutes.','Add the beans and the salmon to the tray with lemon slices on top.','Roast another 12 to 15 minutes until the salmon flakes.','Sprinkle herbs and squeeze lemon over everything.'],
+ tip:'Only one tray to wash.'},
+{n:'Sausage tray bake',d:'meat',b:['potato'],m:['cozy'],c:'euro',t:45,f:3,e:1,
+ i:['4 sausages (Bratwurst or similar)','500 g potatoes, in wedges','2 bell peppers, 1 red onion, in pieces','2 tbsp olive oil','Rosemary or thyme, paprika','Mustard to serve'],
+ s:['Heat the oven to 200 °C.','Toss potatoes and vegetables with oil, herbs, paprika and salt on a tray.','Lay the sausages on top.','Roast 35 to 40 minutes, turning everything once halfway.','Serve with mustard.']},
+{n:'Mushroom risotto',d:'veg',b:['rice'],m:['fancy','cozy'],c:'ita',t:40,f:2,e:3,
+ i:['160 g risotto rice (Arborio, Carnaroli)','250 g mushrooms, sliced','1 small onion, finely chopped','100 ml white wine (optional)','800 ml hot vegetable stock','40 g parmesan, 1 tbsp butter','Parsley'],
+ s:['Fry the mushrooms in a hot pan until brown, season and set aside.','Soften the onion in butter, then add the rice and stir 1 minute.','Add the wine and let it soak in.','Add the hot stock one ladle at a time, stirring, for about 18 minutes, until the rice is soft but has a little bite.','Off the heat, stir in mushrooms, parmesan and butter; rest 2 minutes, add parsley.']},
+{n:'Homemade pizza',d:'veg',b:['bread'],m:['cozy','fancy'],c:'ita',t:90,f:3,e:3,
+ i:['250 g flour','1/2 packet dry yeast (3.5 g)','160 ml warm water','1 tsp salt, 1 tbsp olive oil','150 g passata (tomato sauce)','1 mozzarella','Toppings: basil, ham, mushrooms, olives…'],
+ s:['Mix flour, yeast, salt, oil and water; knead 8 minutes to a smooth dough.','Cover and let it rise 1 hour in a warm place.','Heat the oven as hot as it goes (250 °C) with the tray inside.','Stretch the dough thin, spread passata, add torn mozzarella and toppings.','Bake 8 to 12 minutes until the edges are brown and the cheese bubbles.']},
+{n:'Steak with garlic butter and potatoes',d:'meat',b:['potato'],m:['fancy'],c:'euro',t:40,f:3,e:2,
+ i:['2 steaks (entrecôte or rump), 2 to 3 cm thick','400 g small potatoes','2 tbsp butter, 2 cloves garlic, thyme','Salad','Salt, pepper'],
+ s:['Boil the potatoes 20 minutes, then halve and fry them in a little oil until crispy.','Take the steaks out of the fridge 20 minutes before; salt them well.','Fry in a very hot pan 2 to 3 minutes per side (medium).','Add butter, garlic and thyme; spoon the foaming butter over the steaks for 1 minute.','Rest the meat 5 minutes before cutting; serve with potatoes and salad.']},
+{n:'Lentil and vegetable soup',d:'vegan',b:['bread'],m:['cozy','fresh'],c:'euro',t:45,f:2,e:1,
+ i:['150 g red or brown lentils','2 carrots, 1 onion, 1 celery stick, diced','1 can (400 g) tomatoes','1 litre vegetable stock','1 tsp cumin, 1 bay leaf','Lemon, parsley','Bread'],
+ s:['Soften onion, carrot and celery in oil for 8 minutes.','Add cumin and rinsed lentils, stir 1 minute.','Add tomatoes, stock and bay leaf.','Simmer 25 minutes (red lentils) or 35 minutes (brown).','Season, squeeze in lemon, sprinkle parsley and eat with bread.']},
+{n:'Classic homemade burgers',d:'meat',b:['bread'],m:['cozy'],c:'mex',t:35,f:3,e:2,
+ i:['300 g minced beef','2 burger buns','2 slices cheese','Lettuce, tomato, red onion, pickles','Ketchup, mustard, mayo','Salt, pepper'],
+ s:['Shape the mince into 2 patties a bit wider than the buns; press a dent in the middle.','Salt and pepper both sides just before cooking.','Fry in a hot pan 3 to 4 minutes per side; add cheese for the last minute with a lid on.','Toast the cut buns in the pan.','Build: sauce, lettuce, patty, tomato, onion, pickles.']},
+{n:'Garlic prawn noodles',d:'fish',b:['pasta'],m:['spicy','fresh'],c:'asia',t:20,f:2,e:1,
+ i:['2 portions egg or rice noodles','200 g prawns','3 cloves garlic, 1 chilli','1 bell pepper, 1 handful broccoli or pak choi','3 tbsp soy sauce, 1 tbsp honey','Spring onion, lime'],
+ s:['Cook the noodles and rinse them in cold water.','Fry garlic and chilli in hot oil 30 seconds, add the prawns and fry 2 minutes until pink.','Add the vegetables for 3 minutes.','Add noodles, soy sauce and honey and toss for 1 minute.','Finish with spring onion and a squeeze of lime.']},
+{n:'Gnocchi with sage butter',d:'veg',b:['potato'],m:['cozy','fancy'],c:'ita',t:15,f:2,e:1,
+ i:['500 g gnocchi (ready-made)','50 g butter','10 sage leaves','Parmesan','Pepper, lemon zest (optional)'],
+ s:['Boil the gnocchi; they are done when they float (2 to 3 minutes).','Meanwhile melt the butter with the sage on medium heat until it smells nutty and light brown.','Lift the gnocchi straight into the butter pan.','Fry 2 minutes so they get a little golden.','Top with parmesan, pepper and lemon zest.']},
+{n:'Lasagne',d:'meat',b:['pasta'],m:['cozy'],c:'ita',t:120,f:3,e:3,
+ i:['250 g lasagne sheets','300 g minced beef','1 onion, 1 carrot, 1 clove garlic','2 cans (800 g) tomatoes','50 g butter, 50 g flour, 500 ml milk (for béchamel)','Nutmeg, parmesan, mozzarella'],
+ s:['Fry the chopped vegetables, then the mince; add tomatoes and simmer 30 minutes.','Béchamel: melt butter, stir in flour, whisk in the milk and cook until thick; add salt and nutmeg.','Heat the oven to 190 °C.','Layer in a dish: sauce, sheets, sauce, béchamel, cheese; repeat and end with béchamel and cheese.','Bake 40 minutes, let it rest 10 minutes before cutting.'],
+ tip:'Makes great leftovers; it freezes well.'},
+{n:'Couscous bowl with roast veg and hummus',d:'vegan',b:['any'],m:['fresh'],c:'world',t:30,f:2,e:1,
+ i:['150 g couscous','1 courgette, 1 bell pepper, 1 red onion','1 can chickpeas','2 tbsp olive oil, 1 tsp paprika, 1 tsp cumin','Hummus','Lemon, mint or parsley'],
+ s:['Heat the oven to 220 °C; roast the chopped vegetables and chickpeas with oil and spices for 20 minutes.','Pour the same amount of boiling salted water over the couscous, cover 5 minutes, then fluff with a fork.','Stir lemon juice and herbs into the couscous.','Put couscous in bowls with the roast vegetables on top.','Add a big spoon of hummus.']}
+,
+{n:'Chicken schnitzel with potato salad',d:'meat',b:['potato','eggs'],m:['cozy'],c:'euro',t:45,f:3,e:2,
+ i:['2 chicken breasts, flattened thin','1 egg, 3 tbsp flour, 60 g breadcrumbs','400 g waxy potatoes','1 small onion, finely chopped','150 ml hot stock, 2 tbsp vinegar, 1 tsp mustard, 3 tbsp oil','1 lemon, chives'],
+ s:['Boil the potatoes 20 minutes, peel and slice them while warm.','Pour hot stock, vinegar, mustard, oil and onion over them; mix and let them soak while you cook.','Put flour, beaten egg and breadcrumbs in three plates; coat each chicken breast in that order.','Fry in plenty of oil 3 to 4 minutes per side until golden and cooked through.','Serve with lemon wedges and the potato salad with chives.']},
+{n:'Chicken Caesar salad',d:'meat',b:['bread'],m:['fresh'],c:'euro',t:20,f:2,e:1,
+ i:['2 chicken breasts','1 romaine lettuce','2 slices bread, in cubes','40 g parmesan','3 tbsp mayonnaise, 1 tsp mustard, 1 clove garlic, 1/2 lemon','Olive oil, salt, pepper'],
+ s:['Fry the chicken 5 to 6 minutes per side, then rest and slice.','Fry the bread cubes in olive oil until crispy (croutons).','Mix mayo, mustard, grated garlic, lemon juice and some grated parmesan for the dressing.','Tear the lettuce, toss it with the dressing.','Top with chicken, croutons and parmesan shavings.']},
+{n:'Salmon poke bowl',d:'fish',b:['rice'],m:['fresh','fancy'],c:'asia',t:25,f:2,e:1,
+ i:['150 g sushi or jasmine rice','250 g very fresh salmon (or smoked salmon)','1 avocado','1/2 cucumber, 1 carrot','1 small can sweetcorn or edamame','3 tbsp soy sauce, 1 tsp sesame oil, 1 tsp honey','Sesame seeds, spring onion'],
+ s:['Cook the rice and let it cool to warm.','Cut the salmon into cubes and mix with soy sauce, sesame oil and honey.','Slice avocado, cucumber and carrot.','Put rice in bowls and arrange everything on top in sections.','Sprinkle sesame seeds and spring onion.'],
+ tip:'Raw salmon must be sushi quality. Otherwise use smoked salmon or fry it quickly.'},
+{n:'Pesto pasta with green beans',d:'veg',b:['pasta','potato'],m:['fresh'],c:'ita',t:15,f:2,e:1,
+ i:['200 g trofie or linguine','1 small potato, in cubes','100 g green beans, halved','4 tbsp pesto (basil)','Parmesan, olive oil'],
+ s:['Boil potatoes in salted water for 3 minutes.','Add the pasta, and 5 minutes before it is done add the beans.','Drain, keeping a little water.','Mix everything with pesto and a splash of pasta water.','Top with parmesan and a drizzle of olive oil.'],
+ tip:'This is how they eat it in Liguria, where pesto comes from.'},
+{n:'Jacket potatoes with herb quark',d:'veg',b:['potato'],m:['cozy','fresh'],c:'euro',t:60,f:2,e:1,
+ i:['4 large potatoes','250 g quark or Greek yoghurt','1 bunch chives, parsley','Salt, pepper, olive oil','Salad on the side'],
+ s:['Heat the oven to 200 °C.','Wash the potatoes, prick them with a fork, rub with oil and salt.','Bake 50 to 60 minutes until soft inside.','Mix quark with chopped herbs, salt and pepper.','Cut the potatoes open in a cross and fill with the herb quark.']}
+];
+
+const NEW2=[
+{n:'Kimchi fried rice with a runny egg',d:'veg',b:['rice','eggs'],m:['cozy'],c:'asia',t:20,f:2,e:1,tg:{x:'egg spicy onion',k:'bowl',fl:'spicy umami',p:'🍚🌶️🍳',cr:1},
+ i:['2 bowls cooked rice (cold, from yesterday)','150 g kimchi, chopped, plus 2 tbsp of its juice','1 tbsp gochujang (Korean chilli paste)','1 tbsp soy sauce, 1 tsp sesame oil','2 eggs','2 spring onions, sesame seeds, nori strips'],
+ s:['Fry the kimchi in a little oil for 3 minutes until it smells toasty.','Add the rice, kimchi juice, gochujang and soy sauce; fry and press it flat so it gets crispy bits.','Fry the eggs in another pan, keep the yolks runny.','Stir sesame oil into the rice, put it in bowls.','Top with an egg, spring onions, sesame and nori. Break the yolk and mix!'],
+ tip:'Most kimchi has fish sauce in it. Look for vegan kimchi if you need it.'},
+{n:'Okonomiyaki (Japanese cabbage pancake)',d:'veg',b:['eggs'],m:['cozy','fancy'],c:'asia',t:30,f:2,e:2,tg:{x:'egg',k:'plate',fl:'umami',p:'🥞🥬',cr:1},
+ i:['1/4 white cabbage, very finely shredded','100 g flour','3 eggs','100 ml water','2 spring onions','Okonomi sauce (or ketchup + soy sauce + honey)','Mayonnaise, sesame seeds'],
+ s:['Whisk flour, water and eggs to a thick batter with a pinch of salt.','Fold in the cabbage and spring onions. It looks like too much cabbage, that is right.','Fry thick pancakes in oil, 5 minutes per side on medium heat, with a lid on.','Brush with sauce and drizzle mayo in zigzag lines.','Sprinkle sesame and eat hot.'],
+ tip:'In Osaka they add bacon on top before flipping.'},
+{n:'Smash burger tacos',d:'meat',b:['bread'],m:['cozy'],c:'mex',t:20,f:3,e:1,tg:{x:'cheese onion',mt:'beef',k:'bread',fl:'umami',p:'🌮🍔',cr:1},
+ i:['300 g minced beef','6 small flour tortillas','6 slices cheddar','1/2 onion, very finely chopped','Lettuce, pickles','3 tbsp mayo, 1 tbsp ketchup, 1 tsp mustard, pickle juice (burger sauce)'],
+ s:['Mix the burger sauce.','Spread a thin layer of mince right onto one side of each tortilla, press it flat, salt it.','Put them meat-side down in a hot pan for 3 minutes until crispy and brown.','Flip, put cheese on, fry 1 minute.','Fill with lettuce, onion, pickles and sauce, fold like a taco.'],
+ tip:'This went viral on TikTok: a burger and a taco in one bite.'},
+{n:'Baked feta gnocchi',d:'veg',b:['potato'],m:['cozy'],c:'ita',t:35,f:3,e:1,tg:{x:'cheese tomato garlic',k:'oven',fl:'tomato creamy',ov:1,p:'🥔🍅🧀',cr:1},
+ i:['500 g gnocchi','1 block feta (200 g)','400 g cherry tomatoes','2 cloves garlic','4 tbsp olive oil','Chilli flakes, oregano, basil'],
+ s:['Heat the oven to 200 °C.','Put tomatoes, garlic and gnocchi in a dish, the feta block in the middle.','Pour over the oil, add oregano and chilli flakes, mix the gnocchi a bit.','Bake 25 to 30 minutes until the tomatoes burst and the gnocchi get crispy.','Squash the feta and tomatoes with a fork, stir everything into a sauce, add basil.']},
+{n:'Butter chicken naan pizza',d:'meat',b:['bread'],m:['cozy','fancy'],c:'asia',t:25,f:3,e:1,tg:{x:'cheese cream tomato garlic',mt:'chicken',k:'oven',fl:'creamy spicy',ov:1,p:'🍕🍛',cr:1},
+ i:['2 naan breads','1 cooked chicken breast, in pieces (or leftover)','4 tbsp butter chicken or tikka sauce (jar)','100 g mozzarella','1/2 red onion, thin rings','Coriander, yoghurt'],
+ s:['Heat the oven to 220 °C.','Mix the chicken with half the sauce.','Spread the rest of the sauce on the naan, top with chicken, onion and mozzarella.','Bake 8 to 10 minutes until bubbly.','Drizzle yoghurt, scatter coriander, cut into slices.'],
+ tip:'India meets Italy: two favourites in one.'},
+{n:'Miso butter salmon with sesame rice',d:'fish',b:['rice'],m:['fancy','fresh'],c:'asia',t:25,f:2,e:1,tg:{x:'fish',k:'plate',fl:'umami butter',ov:1,p:'🐟🍚🧈',cr:1},
+ i:['2 salmon fillets','1 tbsp white miso paste','1 tbsp soft butter','1 tsp honey','150 g rice','Broccoli or pak choi','Sesame seeds, spring onion, lime'],
+ s:['Start the rice. Heat the oven grill to high.','Mash miso, butter and honey together.','Spread it on the salmon and grill 8 to 10 minutes until caramelised.','Steam or fry the broccoli 4 minutes.','Serve salmon on rice with greens, sesame, spring onion and lime.']},
+{n:'Peanut noodles with crispy tofu',d:'vegan',b:['pasta'],m:['cozy','fresh'],c:'asia',t:20,f:2,e:1,tg:{x:'nuts spicy garlic',k:'pasta',fl:'umami spicy',p:'🍜🥜',cr:1},
+ i:['2 portions noodles (udon, rice or spaghetti)','200 g firm tofu, in cubes, 1 tbsp cornflour','3 tbsp peanut butter','2 tbsp soy sauce, 1 tbsp maple syrup or sugar, 1 tbsp lime juice','1 clove garlic, chilli oil','Cucumber, carrot, peanuts, coriander'],
+ s:['Toss the tofu in cornflour and fry until golden and crunchy.','Whisk peanut butter, soy, syrup, lime, grated garlic and a little hot water into a smooth sauce.','Cook the noodles and drain them.','Mix noodles with the sauce.','Top with tofu, cucumber and carrot strips, chopped peanuts, coriander and chilli oil.']},
+{n:'Bibimbap',d:'meat',b:['rice','eggs'],m:['fancy','fresh'],c:'asia',t:40,f:3,e:3,tg:{x:'egg spicy garlic',mt:'beef',k:'bowl',fl:'spicy umami',p:'🍚🥩🍳',cr:1},
+ i:['150 g rice','200 g minced or thin-sliced beef','2 tbsp soy sauce, 1 tsp sugar, 1 clove garlic','1 carrot, 1 courgette, 1 handful spinach, bean sprouts','2 eggs','2 tbsp gochujang, 1 tsp sesame oil, 1 tsp honey (sauce)','Sesame seeds'],
+ s:['Cook the rice.','Fry the beef with soy, sugar and garlic until brown.','Fry each vegetable separately for 2 minutes with a pinch of salt.','Fry the eggs sunny side up and mix the gochujang sauce.','Put rice in bowls, arrange the toppings in a circle, egg in the middle, sauce on top. Mix it all before eating.'],
+ tip:'Bibimbap means "mixed rice" in Korean.'},
+{n:'Sushi bake',d:'fish',b:['rice'],m:['fancy','cozy'],c:'asia',t:40,f:3,e:2,tg:{x:'fish',k:'oven',fl:'umami creamy',ov:1,p:'🍣🔥',cr:1},
+ i:['200 g sushi rice, 2 tbsp rice vinegar, 1 tsp sugar','200 g smoked salmon or surimi, chopped','3 tbsp mayonnaise, 1 tbsp sriracha','1 avocado, 1/2 cucumber','Nori sheets','Sesame seeds, soy sauce'],
+ s:['Cook the rice, then mix in vinegar, sugar and a pinch of salt. Heat the oven to 200 °C.','Press the rice into a small oven dish.','Mix the salmon with mayo and sriracha and spread it on the rice.','Bake 12 to 15 minutes until golden on top.','Top with avocado, cucumber and sesame. Scoop onto nori squares and eat like mini hand rolls.'],
+ tip:'Like sushi, but lazy and warm.'},
+{n:'Homemade potstickers',d:'meat',b:['any'],m:['fancy','cozy'],c:'asia',t:60,f:3,e:3,tg:{x:'pork garlic',mt:'pork',k:'plate',fl:'umami',p:'🥟',cr:1},
+ i:['24 dumpling wrappers (Asian shop or freezer)','250 g minced pork','1/4 Chinese cabbage, finely chopped and salted','2 spring onions, 1 piece ginger, 1 clove garlic','2 tbsp soy sauce, 1 tsp sesame oil','Dip: soy sauce, rice vinegar, chilli oil'],
+ s:['Squeeze the water out of the salted cabbage and mix it with pork, spring onion, ginger, garlic, soy and sesame oil.','Put a teaspoon of filling on each wrapper, wet the edge, fold and pinch shut.','Fry them flat side down in oil for 2 minutes until golden.','Pour in 100 ml water, put a lid on and steam 6 minutes.','Take the lid off, let the bottoms crisp again, then dip and eat.'],
+ tip:'Fun to make together: one person fills, one folds.'},
+{n:'Breton galette with ham, cheese and egg',d:'meat',b:['eggs'],m:['cozy','fancy'],c:'euro',t:30,f:2,e:2,tg:{x:'pork egg cheese',mt:'pork',k:'plate',fl:'butter creamy',p:'🥞🍳🧀',cr:1},
+ i:['125 g buckwheat flour (or half wheat flour)','250 ml water, 1 pinch salt','2 slices ham','60 g grated Gruyère or Emmental','2 eggs','Butter'],
+ s:['Whisk flour, water and salt to a thin batter; rest 10 minutes.','Melt butter in a big pan and swirl in a thin layer of batter.','After 1 minute, sprinkle cheese, add ham and crack an egg in the middle.','Fold the four edges in so the yolk peeks out like a window.','Cook until the egg white is set. Salt, pepper, done.'],
+ tip:'In Brittany they drink cider with it (apple juice works too).'},
+{n:'Crispy falafel wraps with tahini',d:'vegan',b:['bread'],m:['fresh'],c:'world',t:40,f:3,e:2,tg:{x:'beans garlic onion',k:'bread',fl:'fresh',p:'🧆🌯',cr:1},
+ i:['1 can chickpeas, drained and dried','1/2 onion, 2 cloves garlic, 1 handful parsley','1 tsp cumin, 1 tsp coriander, 3 tbsp flour','3 tbsp tahini, 1 lemon, water','4 flatbreads or wraps','Tomato, cucumber, lettuce, pickled red onion'],
+ s:['Blitz chickpeas, onion, garlic, parsley and spices to a rough paste; mix in the flour.','Shape small flat balls with wet hands.','Fry in 1 cm of oil 3 minutes per side until crispy.','Whisk tahini with lemon, salt and water to a runny sauce.','Fill the wraps with salad, falafel and lots of sauce.']},
+{n:'Pasta alla Nerano (courgette pasta)',d:'veg',b:['pasta'],m:['fancy','fresh'],c:'ita',t:25,f:2,e:2,tg:{x:'cheese',k:'pasta',fl:'creamy fresh',p:'🍝🥒',cr:1},
+ i:['200 g spaghetti','3 courgettes, in thin rounds','80 g provolone or parmesan, grated','1 handful basil','Olive oil for frying','Salt, pepper'],
+ s:['Fry the courgette rounds in plenty of oil until golden, in batches. Drain on paper, salt them.','Cook the pasta.','Mash half the courgettes with a ladle of pasta water into a sauce.','Mix pasta, courgette sauce, whole courgettes and cheese off the heat until creamy.','Tear in basil and add pepper.'],
+ tip:'From the Amalfi coast. The courgettes melt into a creamy sauce without cream.'},
+{n:'Sweet potato and black bean enchiladas',d:'veg',b:['bread'],m:['cozy'],c:'mex',t:50,f:3,e:2,tg:{x:'beans cheese tomato onion spicy',k:'oven',fl:'spicy tomato',ov:1,p:'🍠🫘🌯',cr:1},
+ i:['1 large sweet potato, in small cubes','1 can black beans, drained','1 onion, 1 tsp cumin, 1 tsp smoked paprika','6 tortillas','400 g passata + 1 chilli or 1 tsp chilli powder','100 g grated cheese','Avocado, sour cream, coriander'],
+ s:['Heat the oven to 200 °C; roast the sweet potato with oil and spices 20 minutes.','Fry the onion, mix with sweet potato and beans.','Fill and roll the tortillas, lay them tight in a dish.','Pour over the spicy passata, cover with cheese, bake 20 minutes.','Serve with avocado, sour cream and coriander.']},
+{n:'Halloumi pomegranate couscous',d:'veg',b:['any'],m:['fresh','fancy'],c:'world',t:20,f:2,e:1,tg:{x:'cheese onion',k:'salad',fl:'fresh',w:.5,p:'🧀🍉🥗',cr:1},
+ i:['150 g couscous','1 block halloumi (225 g), in slices','1 pomegranate (or a box of seeds)','1/2 cucumber, 1/2 red onion','1 handful mint and parsley','1 lemon, olive oil, honey'],
+ s:['Pour boiling salted water over the couscous (same amount), cover 5 minutes, fluff with a fork.','Chop cucumber, onion and herbs; mix into the couscous with lemon and olive oil.','Fry the halloumi slices in a dry pan 2 minutes per side until golden.','Drizzle the hot halloumi with a little honey.','Put on the couscous, scatter pomegranate seeds like jewels.'],
+ tip:'Halloumi squeaks when you bite it. That\u2019s normal!'},
+{n:'Roast pumpkin soup with coconut and ginger',d:'vegan',b:['bread'],m:['cozy','fresh'],c:'world',t:45,f:2,e:1,tg:{x:'coconut onion',k:'soup',fl:'creamy fresh',ov:1,p:'🎃🍲🥥',cr:1},
+ i:['800 g pumpkin (Hokkaido, no need to peel), in chunks','1 onion, 1 thumb of ginger','1 tsp curry powder','400 ml coconut milk','400 ml vegetable stock','1 lime, pumpkin seeds, chilli','Bread'],
+ s:['Heat the oven to 200 °C; roast the pumpkin and onion with oil and curry powder 25 minutes.','Put everything in a pot with ginger, stock and most of the coconut milk.','Blend until silky smooth, warm it up, season with salt and lime.','Toast the pumpkin seeds in a dry pan.','Serve with a swirl of coconut milk, seeds and a bit of chilli.']}
+];
+D.push(...NEW2);
+
+// compact dishes: meta = name|diet|cuisine|minutes|fill|effort|kind|flavours|contains|picture|creative|bases|moods|meat type|oven|warm
+const C3=[
+['Borscht (beetroot soup)|veg|euro|60|2|2|soup|tomato fresh|onion cream tomato|🍲🟣|1|bread|cozy fresh',
+ '2 beetroots, peeled and grated;1 carrot, grated;1 onion, chopped;1/4 white cabbage, shredded;2 potatoes, diced;1 litre vegetable stock;2 tbsp tomato paste;1 tbsp vinegar;Sour cream, dill, bread',
+ 'Fry the onion in oil for 5 minutes.;Add beetroot, carrot and tomato paste and fry 5 minutes more.;Add stock, potatoes and cabbage and simmer 30 minutes.;Stir in the vinegar (keeps the colour bright red) and season.;Serve with a spoon of sour cream, dill and bread.','Eaten all over Eastern Europe, from Ukraine to Slovakia.'],
+['Beetroot, goat cheese and walnut salad|veg|euro|15|1|1|salad|fresh|cheese nuts|🥗🟣🧀|1|any|fresh fancy|||0',
+ '3 cooked beetroots, in wedges;100 g goat cheese;1 handful walnuts;2 handfuls rocket or lettuce;1 apple, thinly sliced;2 tbsp olive oil, 1 tbsp balsamic vinegar, 1 tsp honey;Bread',
+ 'Toast the walnuts in a dry pan for 3 minutes.;Whisk oil, balsamic, honey, salt and pepper.;Arrange leaves, beetroot and apple on plates.;Crumble the goat cheese over and add the walnuts.;Drizzle the dressing and eat with bread.'],
+['Pink beetroot risotto|veg|ita|40|2|3|plate|creamy|cheese onion|🍚🟣|1|rice|fancy cozy',
+ '160 g risotto rice;2 cooked beetroots (1 grated, 1 diced);1 small onion, finely chopped;800 ml hot vegetable stock;40 g parmesan or goat cheese;1 tbsp butter;Thyme, lemon zest',
+ 'Soften the onion in butter, add the rice and stir 1 minute.;Add the grated beetroot, then the hot stock ladle by ladle, stirring, for 18 minutes.;Stir in the diced beetroot.;Off the heat add cheese, butter and lemon zest.;Rest 2 minutes, top with thyme. It is bright pink!'],
+['Roasted cauliflower steaks with tahini|vegan|world|35|2|1|oven|fresh|garlic|🥦🔥|1|any|fancy fresh||1',
+ '1 large cauliflower;3 tbsp olive oil, 1 tsp cumin, 1 tsp smoked paprika;3 tbsp tahini, 1 lemon, 1 clove garlic;1 pomegranate or a handful of raisins;Parsley, flatbread',
+ 'Heat the oven to 220 °C.;Cut the cauliflower into 2 cm thick slices from top to stem.;Brush with oil and spices and roast 25 to 30 minutes, flipping once.;Whisk tahini, lemon, grated garlic, salt and water to a runny sauce.;Drizzle over and scatter pomegranate and parsley.'],
+['Leek and potato soup|veg|euro|35|2|1|soup|creamy|cream|🍲🥔|0|potato bread|cozy',
+ '2 leeks, sliced;3 potatoes, diced;1 tbsp butter;800 ml vegetable stock;100 ml cream;Chives, bread',
+ 'Soften the leeks in butter for 8 minutes.;Add potatoes and stock and simmer 20 minutes.;Blend until smooth.;Stir in the cream and season.;Sprinkle chives and serve with bread.'],
+['Minestrone|veg|ita|45|2|1|soup|tomato|tomato beans cheese onion garlic|🍲🥕🫘|0|pasta bread|cozy fresh',
+ '1 onion, 1 carrot, 1 celery stick, diced;1 courgette, diced;1 can (400 g) tomatoes;1 can white beans;1 litre vegetable stock;60 g small pasta;Parmesan, basil',
+ 'Soften onion, carrot and celery in olive oil for 8 minutes.;Add courgette, tomatoes, beans and stock and simmer 20 minutes.;Add the pasta and cook 8 minutes more.;Season with salt and pepper.;Serve with parmesan and basil.'],
+['Spinach and feta puff pastry pie|veg|world|50|2|2|oven|fresh creamy|cheese egg onion|🥧🥬|1|bread|cozy fancy||1',
+ '1 sheet puff pastry;400 g spinach (fresh or frozen, squeezed);200 g feta;2 eggs;1 onion, chopped;Dill, nutmeg, pepper',
+ 'Heat the oven to 200 °C.;Fry the onion, add spinach until wilted, let it cool and squeeze out water.;Mix with crumbled feta, eggs, dill and nutmeg.;Spread on half the pastry, fold over, press edges, brush with egg.;Bake 25 to 30 minutes until golden.'],
+['Aubergine parmigiana|veg|ita|75|3|3|oven|tomato creamy|tomato cheese garlic|🍆🧀|0|any|cozy fancy||1',
+ '2 aubergines, in 1 cm slices;700 g passata;2 cloves garlic;1 mozzarella;60 g parmesan;Basil, olive oil',
+ 'Brush the aubergine slices with oil and grill or fry them golden.;Simmer passata with garlic, salt and basil 10 minutes.;Layer sauce, aubergine, mozzarella and parmesan in a dish, three times.;Bake at 190 °C for 35 minutes.;Rest 10 minutes before cutting.'],
+['Ratatouille|vegan|euro|50|2|2|plate|tomato fresh|tomato onion garlic|🍆🫑🍅|0|bread rice|fresh cozy',
+ '1 aubergine;1 courgette;2 bell peppers;1 onion, 2 cloves garlic;1 can (400 g) tomatoes;Thyme, basil, olive oil;Bread or rice',
+ 'Cut all vegetables into 2 cm cubes.;Fry the aubergine first in olive oil until brown, take out; then the courgette.;Fry onion, pepper and garlic 5 minutes.;Add tomatoes, thyme and everything else, simmer 25 minutes.;Add basil and serve with bread or rice.'],
+['Stuffed peppers with rice and mince|meat|euro|55|3|2|oven|tomato|tomato onion cheese|🫑🍚|0|rice|cozy|beef|1',
+ '4 bell peppers;200 g minced beef;100 g cooked rice;1 onion, chopped;400 g passata;60 g grated cheese;Paprika, oregano',
+ 'Heat the oven to 190 °C.;Cut the tops off the peppers and remove the seeds.;Fry onion and mince, mix with rice, half the passata, paprika and salt.;Fill the peppers, stand them in a dish with the rest of the passata around.;Top with cheese and bake 35 minutes.'],
+['Chicken noodle soup|meat|euro|40|2|1|soup|umami fresh|onion|🍲🍗|0|pasta|cozy|chicken',
+ '2 chicken thighs;1 onion, 2 carrots, 2 celery sticks;1.2 litres chicken stock;80 g egg noodles or spaghetti, broken;Parsley, lemon',
+ 'Put chicken, chopped vegetables and stock in a pot and simmer 25 minutes.;Take the chicken out and shred it with two forks.;Add the noodles and cook 6 to 8 minutes.;Put the chicken back, season, add a squeeze of lemon.;Sprinkle with parsley. Best when you feel sick.'],
+['Pad thai|meat|asia|30|3|2|pasta|umami fresh|egg nuts garlic|🍜🥜|1|pasta eggs|cozy|chicken',
+ '150 g flat rice noodles;200 g chicken or prawns, in strips;2 eggs;2 tbsp fish sauce or soy sauce, 1 tbsp sugar, 1 lime;1 tbsp tamarind or ketchup;Bean sprouts, spring onion;Peanuts, chilli flakes',
+ 'Soak the noodles in hot water 10 minutes and drain.;Fry the chicken in a hot wok, push aside and scramble the eggs.;Add the noodles and the sauce (fish sauce, sugar, tamarind, lime juice).;Toss with bean sprouts and spring onion for 2 minutes.;Serve with crushed peanuts, lime wedges and chilli.'],
+['Pho-style beef noodle soup|meat|asia|40|2|2|soup|umami fresh|onion|🍜🌿|1|pasta|fresh|beef',
+ '150 g rice noodles;200 g steak, very thinly sliced;1.2 litres beef stock;1 onion, 1 piece ginger (halved and charred in a dry pan);1 cinnamon stick, 2 star anise;2 tbsp fish sauce or soy sauce;Bean sprouts, basil, coriander, lime, chilli',
+ 'Simmer the stock with charred onion, ginger, cinnamon and star anise 20 minutes; strain.;Season with fish sauce.;Cook the noodles and put them in big bowls.;Lay the raw beef slices on top and pour over the boiling stock (it cooks the beef).;Add sprouts, herbs, lime and chilli at the table.'],
+['Chicken satay with peanut sauce|meat|asia|35|2|2|plate|umami|nuts coconut garlic|🍢🥜|1|rice|cozy fancy|chicken',
+ '300 g chicken, in strips;2 tbsp soy sauce, 1 tsp curry powder, 1 tsp honey;4 tbsp peanut butter;100 ml coconut milk, 1 lime;Rice, cucumber;Wooden skewers',
+ 'Marinate the chicken in soy, curry and honey for 10 minutes; thread onto skewers.;Grill or fry 3 minutes per side.;Warm peanut butter, coconut milk, lime and a little soy into a sauce.;Cook the rice.;Serve skewers with sauce, rice and cucumber.'],
+['Sweet and sour chicken|meat|asia|30|3|2|bowl|umami fresh|onion|🍍🍗|0|rice|cozy|chicken',
+ '300 g chicken, in cubes, 2 tbsp cornflour;1 bell pepper, 1 onion;1 small can pineapple chunks (keep the juice);3 tbsp ketchup, 2 tbsp vinegar, 1 tbsp soy sauce, 1 tbsp sugar;150 g rice',
+ 'Cook the rice.;Toss chicken in cornflour and fry until crispy and cooked.;Fry pepper and onion 3 minutes.;Add pineapple, its juice, ketchup, vinegar, soy and sugar; bubble until thick.;Toss the chicken in the sauce and serve on rice.'],
+['Mapo tofu|veg|asia|25|2|1|bowl|spicy umami|spicy garlic|🌶️🍚|1|rice|cozy',
+ '300 g soft tofu, in cubes;2 tbsp chilli bean paste (doubanjiang);2 cloves garlic, ginger;200 ml stock;1 tsp cornflour;Sichuan pepper, spring onion;150 g rice',
+ 'Cook the rice.;Fry garlic, ginger and chilli bean paste 1 minute.;Add the stock and gently slide in the tofu, simmer 5 minutes.;Thicken with cornflour mixed in water.;Top with ground Sichuan pepper and spring onion. Your lips will tingle!'],
+['Chicken katsu curry|meat|asia|45|3|2|bowl|umami|egg onion|🍛🍗|1|rice|cozy|chicken',
+ '2 chicken breasts, flattened;1 egg, flour, 80 g panko breadcrumbs;1 onion, 1 carrot;2 tbsp curry powder, 1 tbsp flour;400 ml stock, 1 tbsp soy sauce, 1 tsp honey;150 g rice',
+ 'Cook the rice.;Fry onion and carrot 5 minutes, add curry powder and flour, then stock, soy and honey; simmer 15 minutes and blend smooth.;Coat the chicken in flour, egg and panko.;Fry in oil 4 minutes per side until golden.;Slice and serve on rice with the curry sauce poured next to it.'],
+['Dal tadka (yellow lentil curry)|vegan|asia|35|2|1|bowl|spicy|beans onion garlic tomato spicy|🍛🫘|0|rice bread|cozy',
+ '150 g red lentils;1 tsp turmeric;1 onion, 2 cloves garlic, ginger;1 tomato, chopped;1 tsp cumin seeds, 1 tsp garam masala, 1 chilli;Coriander, rice or naan',
+ 'Boil the lentils with turmeric in 600 ml water for 20 minutes until soft.;Fry cumin seeds in oil until they pop, then onion, garlic, ginger and chilli.;Add tomato and garam masala, fry 3 minutes.;Pour this hot mix (tadka) over the lentils and stir.;Serve with coriander and rice or naan.'],
+['Palak paneer|veg|asia|35|2|2|bowl|creamy spicy|cheese cream onion garlic spicy|🥬🧀🍛|1|rice bread|cozy',
+ '400 g spinach;200 g paneer (or halloumi), in cubes;1 onion, 2 cloves garlic, ginger;1 tsp garam masala, 1 tsp cumin, 1 chilli;3 tbsp cream;Rice or naan',
+ 'Blanch the spinach 1 minute, then blend it.;Fry the paneer cubes golden, set aside.;Fry onion, garlic, ginger, chilli and spices 5 minutes.;Add the spinach and cream, simmer 5 minutes.;Add paneer and serve with rice or naan.'],
+['Vietnamese summer rolls|fish|asia|30|1|2|plate|fresh|fish nuts|🥢🦐|1|any|fresh fancy|||0',
+ '8 rice paper sheets;150 g cooked prawns, halved;50 g rice vermicelli, cooked;Lettuce, cucumber, carrot, mint, coriander;3 tbsp peanut butter, 1 tbsp soy sauce, 1 tbsp lime juice, hoisin',
+ 'Cut all vegetables into thin sticks.;Dip one rice paper in warm water for 5 seconds.;Lay prawns, noodles, veg and herbs in the middle.;Fold the sides in and roll up tightly.;Dip in the peanut sauce. Make them together, it is fun.'],
+['Chicken burrito bowl|meat|mex|30|3|1|bowl|spicy fresh|beans tomato onion cheese cream|🌯🍚|0|rice|fresh|chicken',
+ '150 g rice, 1 lime;300 g chicken, 1 tsp cumin, 1 tsp paprika;1 can black beans;1 can sweetcorn;1 avocado, 2 tomatoes, 1/2 red onion;Cheese, sour cream, salsa',
+ 'Cook the rice and mix with lime juice and chopped coriander.;Season the chicken and fry 6 to 8 minutes, then slice.;Warm the beans and corn.;Chop tomato, onion and avocado.;Fill bowls with rice, chicken, beans, corn, salsa, cheese and sour cream.'],
+['Loaded oven nachos|veg|mex|20|2|1|oven|creamy spicy|cheese beans tomato spicy cream|🧀🌽|0|bread|cozy||1',
+ '200 g tortilla chips;1 can black beans;150 g grated cheese;1 jalapeño or chilli;1 tomato, 1 spring onion;Guacamole, sour cream, salsa',
+ 'Heat the oven to 200 °C.;Spread chips on a tray, scatter beans, chilli and cheese.;Add another layer of chips and cheese.;Bake 8 minutes until melted.;Top with tomato, spring onion, guacamole and sour cream.'],
+['Huevos rancheros|veg|mex|25|2|1|plate|spicy tomato|egg tomato beans onion spicy cheese|🍳🌶️|1|eggs bread|cozy',
+ '4 eggs;4 small tortillas;1 can (400 g) tomatoes, 1 onion, 1 chilli;1 can black beans;Feta or cheese, avocado, coriander',
+ 'Fry onion and chilli, add tomatoes and simmer 10 minutes into a salsa.;Warm the beans.;Crisp the tortillas in a dry pan.;Fry the eggs.;Stack tortilla, beans, egg, salsa, cheese, avocado and coriander.'],
+['Mac and cheese|veg|mex|30|3|1|pasta|creamy|cheese cream|🧀🍝|0|pasta|cozy',
+ '200 g macaroni;30 g butter, 2 tbsp flour;400 ml milk;150 g cheddar, grated;1 tsp mustard;Breadcrumbs (optional)',
+ 'Cook the macaroni.;Melt butter, stir in flour, then whisk in the milk until thick.;Add cheese and mustard, stir until melted.;Mix with the pasta.;Optional: top with breadcrumbs and grill 3 minutes until crunchy.'],
+['Quick BBQ pulled chicken buns|meat|mex|30|3|1|bread|umami|onion|🍔🍗|0|bread|cozy|chicken',
+ '3 chicken thighs;150 ml BBQ sauce;1 onion, sliced;4 burger buns;Coleslaw: cabbage, carrot, mayonnaise, vinegar',
+ 'Simmer the chicken in BBQ sauce with a splash of water and the onion for 20 minutes, covered.;Shred it with two forks in the sauce.;Mix shredded cabbage and carrot with mayo and vinegar.;Toast the buns.;Fill with pulled chicken and coleslaw.'],
+['Chicken souvlaki with tzatziki|meat|world|35|3|2|bread|fresh|garlic cream onion tomato|🥙🍗|0|bread|fresh|chicken',
+ '300 g chicken, in cubes;2 tbsp olive oil, 1 lemon, 1 tsp oregano;200 g Greek yoghurt, 1/2 cucumber, 1 clove garlic;4 pita breads;Tomato, red onion, fries (optional)',
+ 'Marinate the chicken in oil, lemon, oregano and garlic 10 minutes, thread onto skewers.;Grate the cucumber, squeeze it, mix with yoghurt, garlic and salt (tzatziki).;Grill or fry the skewers 8 to 10 minutes.;Warm the pitas.;Fill with chicken, tzatziki, tomato and onion.'],
+['Lamb kofta with yoghurt and flatbread|meat|world|30|3|2|bread|fresh spicy|onion garlic cream|🍢🥙|1|bread|fancy|any',
+ '300 g minced lamb (or beef);1 small onion, grated, 1 clove garlic;1 tsp cumin, 1 tsp coriander, 1/2 tsp cinnamon;Parsley, mint;Yoghurt, flatbreads, salad',
+ 'Mix mince with onion, garlic, spices, herbs and salt.;Shape into sausages around skewers.;Grill or fry 8 to 10 minutes, turning.;Mix yoghurt with mint and salt.;Serve in flatbreads with salad and the yoghurt.'],
+['Spanish tortilla|veg|euro|40|2|2|plate|butter|egg onion|🥔🍳|0|potato eggs|cozy',
+ '500 g potatoes, thinly sliced;1 onion, sliced;6 eggs;150 ml olive oil;Salt;Salad',
+ 'Cook potatoes and onion slowly in the oil for 20 minutes until soft (not crispy).;Drain off most of the oil.;Beat eggs with salt and mix in the potatoes.;Cook in a pan on low heat 6 minutes, flip with a plate, cook 3 minutes more.;Cut into wedges and eat warm or cold.'],
+['Chicken and chorizo paella|meat|euro|50|3|3|bowl|tomato|pork onion garlic tomato|🥘|1|rice|fancy|pork',
+ '200 g paella rice;2 chicken thighs, in pieces;80 g chorizo, sliced;1 onion, 1 bell pepper, 2 cloves garlic;1 tomato, grated, 1 tsp paprika;600 ml hot chicken stock, a pinch of saffron;Peas, lemon',
+ 'Brown chicken and chorizo in a wide pan.;Add onion, pepper and garlic for 5 minutes, then tomato and paprika.;Stir in the rice, then the stock and saffron. Do not stir again!;Simmer 18 minutes, add peas for the last 5.;Let it get a crispy bottom (socarrat) for 1 minute, rest and serve with lemon.'],
+['Gambas al ajillo (garlic prawns)|fish|euro|15|1|1|plate|spicy butter|fish garlic spicy|🦐🧄|0|bread|fancy',
+ '300 g prawns;6 cloves garlic, sliced;1 dried chilli;100 ml olive oil;Parsley, lemon;Baguette',
+ 'Warm oil, garlic and chilli gently until the garlic sizzles.;Add the prawns and cook 2 to 3 minutes until pink.;Season with salt and lemon.;Add parsley.;Dip lots of bread into the garlic oil.'],
+['Mussels in white wine|fish|euro|30|2|2|plate|fresh butter|fish garlic cream onion|🐚🥖|1|bread potato|fancy',
+ '1 kg mussels, cleaned;2 shallots, 2 cloves garlic;150 ml white wine or stock;2 tbsp cream, 1 tbsp butter;Parsley;Fries or bread',
+ 'Throw away mussels that are open and do not close when tapped.;Soften shallots and garlic in butter.;Add wine and mussels, lid on, 5 minutes, shaking the pot.;Throw away any that did not open; stir in cream and parsley.;Eat with fries or bread to dip in the juice.'],
+['Chicken in mustard cream sauce|meat|euro|30|3|1|plate|creamy|cream onion|🍗🥄|0|rice potato pasta|cozy|chicken',
+ '2 chicken breasts;1 shallot;1 tbsp Dijon mustard, 1 tbsp grainy mustard;150 ml cream, 50 ml stock;Tarragon or parsley;Rice, potatoes or pasta',
+ 'Season and fry the chicken 6 minutes per side, take out.;Soften the shallot in the same pan.;Add stock, mustards and cream and simmer 3 minutes.;Put the chicken back to finish cooking.;Add herbs, serve with rice, potatoes or pasta.'],
+['Hungarian goulash|meat|euro|120|3|2|soup|spicy tomato|onion garlic tomato|🍲🥩|0|bread potato|cozy|beef',
+ '500 g beef shoulder, in cubes;3 onions, chopped;2 tbsp sweet paprika, 1 tsp caraway;2 tbsp tomato paste;1 bell pepper, 2 potatoes;1 litre beef stock;Bread',
+ 'Brown the beef in batches, take out.;Fry onions slowly 10 minutes, then paprika, caraway and tomato paste.;Put the beef back, add stock and simmer 1 hour covered.;Add pepper and potatoes and cook 30 minutes more.;Serve with bread. Even better the next day.'],
+['Käsespätzle|veg|euro|40|3|2|pasta|creamy|cheese egg onion|🧀🧅|0|eggs|cozy',
+ '200 g flour, 3 eggs, 80 ml water (or 400 g ready Spätzli);150 g grated mountain cheese;2 onions, in rings;Butter;Chives, green salad',
+ 'Fry onions slowly in butter until brown and crispy.;Mix flour, eggs, water and salt to a thick dough.;Push it through a Spätzle press (or a colander) into boiling water; when they float, lift them out.;Layer Spätzle and cheese in a dish, mix, until melted.;Top with onions and chives, eat with salad.'],
+['Bratwurst with onion sauce and rösti|meat|euro|40|3|2|plate|umami|pork onion|🌭🧅🥔|0|potato|cozy|pork',
+ '2 veal or pork Bratwurst (St. Galler);2 onions, sliced;1 tbsp flour, 250 ml stock;1 tbsp butter;Rösti (ready-made or homemade)',
+ 'Fry the Bratwurst slowly on medium heat 12 minutes until brown.;Make or fry the rösti.;Fry the onions in butter 10 minutes until golden, dust with flour.;Add stock and simmer into a thick brown sauce.;Serve sausage with onion sauce and rösti. A Swiss classic.'],
+['Cordon bleu|meat|euro|35|3|2|plate|creamy butter|pork cheese egg|🧀🥩|0|potato|cozy|pork',
+ '2 thin pork or veal escalopes;2 slices ham, 2 slices cheese (Gruyère or Emmental);1 egg, flour, breadcrumbs;Butter, oil;Fries or potato salad, lemon',
+ 'Lay ham and cheese on one half of each escalope and fold it closed.;Coat in flour, egg and breadcrumbs.;Fry in butter and oil 4 to 5 minutes per side.;Check it is hot in the middle (melted cheese).;Serve with lemon and fries.'],
+['Bryndzové halušky|meat|euro|40|3|2|pasta|creamy|cheese pork|🥔🧀🥓|1|potato|cozy|pork',
+ '3 raw potatoes, finely grated;150 g flour, 1 pinch salt;150 g bryndza (or feta mashed with sour cream);100 g bacon, in cubes;Chives;Sour milk or buttermilk to drink',
+ 'Mix grated potato, flour and salt into a sticky dough.;Push small pieces from a board (or a Spätzle press) into boiling salted water; lift out when they float.;Fry the bacon until crispy.;Mix the hot halušky with the bryndza.;Top with bacon and its fat and chives.','Slovakia’s national dish.'],
+['Kapustnica (sauerkraut sausage soup)|meat|euro|60|3|1|soup|umami spicy|pork onion|🍲🥬|1|bread|cozy|pork',
+ '500 g sauerkraut with its juice;150 g smoked sausage (klobása), sliced;1 onion;1 handful dried mushrooms (optional);1 tbsp paprika, 1 bay leaf, caraway;1.2 litres water or stock;Sour cream, bread',
+ 'Fry the onion and sausage 5 minutes, add paprika.;Add sauerkraut, juice, water, mushrooms, bay leaf and caraway.;Simmer 40 minutes.;Season with salt and pepper.;Serve with sour cream and bread.','The Slovak Christmas soup.'],
+['Cottage pie|meat|euro|75|3|2|oven|umami|onion cheese|🥧🥔|0|potato|cozy|beef|1',
+ '400 g minced beef;1 onion, 2 carrots, chopped;1 tbsp tomato paste, 1 tbsp Worcestershire sauce, 300 ml stock;800 g potatoes;Butter, milk;50 g cheddar',
+ 'Boil the potatoes and mash with butter and milk.;Fry onion and carrot, add mince and brown it.;Add tomato paste, Worcestershire and stock; simmer 15 minutes.;Put in a dish, cover with mash, sprinkle cheese.;Bake at 200 °C for 25 minutes.'],
+['Oven fish and chips|fish|euro|45|3|2|plate|butter|fish egg|🐟🍟|0|potato|cozy||1',
+ '600 g potatoes, in thick chips;2 white fish fillets;1 egg, flour, 60 g breadcrumbs;Peas;Tartare sauce: mayonnaise, gherkins, lemon',
+ 'Heat the oven to 220 °C, roast the chips with oil and salt 35 minutes.;Coat the fish in flour, egg and breadcrumbs.;Put it on a tray with oil for the last 15 minutes.;Mix mayo with chopped gherkins and lemon.;Serve with mushy peas or peas.'],
+['Tuna pasta bake|fish|euro|35|3|1|oven|creamy|fish cheese tomato|🐟🧀🍝|0|pasta|cozy||1',
+ '200 g penne;1 can tuna, drained;400 g passata or 200 ml cream;1 small can sweetcorn;100 g grated cheese;Oregano',
+ 'Cook the penne 2 minutes less than the packet says.;Mix with tuna, passata (or cream), corn and oregano.;Put in a dish and cover with cheese.;Bake at 200 °C for 15 minutes.;Done when the cheese is golden.'],
+['Carrot ginger soup|vegan|euro|35|1|1|soup|fresh|coconut onion|🥕🍲|0|bread|fresh',
+ '600 g carrots, sliced;1 onion, 1 thumb ginger;800 ml vegetable stock;100 ml coconut milk;Orange juice or lime;Bread',
+ 'Soften onion and ginger in oil.;Add carrots and stock, simmer 20 minutes.;Blend smooth with the coconut milk.;Add a little orange or lime juice and salt.;Serve with bread.'],
+['Mushroom stroganoff|veg|euro|25|2|1|plate|creamy|mushroom cream onion|🍄🍚|0|rice pasta|cozy',
+ '400 g mushrooms, sliced;1 onion, 1 clove garlic;1 tsp paprika, 1 tsp mustard;150 ml sour cream;Parsley;Rice or tagliatelle',
+ 'Fry the mushrooms in a hot pan until brown, in batches.;Fry onion and garlic, add paprika.;Put the mushrooms back, add mustard and sour cream; heat gently.;Season and add parsley.;Serve on rice or pasta.'],
+['Butternut squash and sage pasta|veg|ita|35|2|1|pasta|creamy|cheese garlic|🎃🍝|1|pasta|cozy fancy',
+ '1/2 butternut squash, in cubes;200 g pasta;2 cloves garlic;10 sage leaves, 1 tbsp butter;50 g parmesan;Chilli flakes',
+ 'Roast or boil the squash until soft.;Cook the pasta.;Fry sage and garlic in butter until crispy.;Blend half the squash with pasta water into a sauce.;Mix with pasta, squash cubes, parmesan and the sage butter.'],
+['Creamy polenta with mushroom ragù|veg|ita|35|2|2|plate|creamy umami|mushroom cheese onion garlic|🌽🍄|1|any|cozy fancy',
+ '150 g polenta;750 ml water or stock;40 g parmesan, 1 tbsp butter;400 g mixed mushrooms;1 onion, 2 cloves garlic, thyme;100 ml red wine or stock',
+ 'Fry mushrooms until brown, add onion, garlic and thyme.;Add wine and simmer 10 minutes.;Whisk polenta into boiling salted water and stir 10 minutes (quick polenta).;Stir in butter and parmesan.;Spoon the ragù on top of the polenta.'],
+['Chicken saltimbocca|meat|ita|25|2|2|plate|butter|pork|🍗🌿|1|potato pasta|fancy|chicken',
+ '2 chicken breasts, cut into thin escalopes;4 slices prosciutto (Parma ham);4 sage leaves;2 tbsp flour, butter;100 ml white wine or stock;Potatoes or pasta, salad',
+ 'Lay a sage leaf on each escalope, cover with prosciutto, press or pin with a toothpick.;Dust the underside with flour.;Fry ham side down in butter 3 minutes, flip 2 minutes.;Add wine and let it bubble into a sauce.;Serve with potatoes or pasta.'],
+['Focaccia with your own toppings|vegan|ita|120|2|3|oven|tomato fresh|tomato|🍞🫒|1|bread|cozy||1',
+ '400 g flour, 1 packet dry yeast, 1 tsp salt;320 ml warm water;6 tbsp olive oil;Cherry tomatoes, olives, rosemary, red onion;Sea salt',
+ 'Mix flour, yeast, salt, water and 2 tbsp oil to a sticky dough; rest 1 hour.;Oil a tray and stretch the dough in it.;Press dimples with your fingers, push in tomatoes, olives and rosemary.;Drizzle with oil and sea salt, rest 20 minutes.;Bake at 220 °C for 20 to 25 minutes.'],
+['West African peanut stew|vegan|world|40|3|1|soup|spicy|nuts tomato onion spicy|🍠🥜🍲|1|rice|cozy',
+ '1 sweet potato, in cubes;1 onion, 2 cloves garlic, ginger;1 can (400 g) tomatoes;3 tbsp peanut butter;600 ml vegetable stock, 1 tsp cumin, 1 chilli;2 handfuls spinach;Rice, peanuts, lime',
+ 'Fry onion, garlic, ginger, chilli and cumin.;Add sweet potato, tomatoes and stock; simmer 20 minutes.;Stir in the peanut butter until creamy.;Add spinach for 2 minutes.;Serve on rice with peanuts and lime.'],
+['Jollof rice|vegan|world|50|3|2|bowl|spicy tomato|tomato onion spicy|🍚🍅🌶️|1|rice|cozy',
+ '200 g long grain rice;2 red bell peppers, 1 onion, 1 scotch bonnet or chilli;2 tbsp tomato paste, 1 can tomatoes;1 tsp curry powder, 1 tsp thyme, 1 bay leaf;400 ml stock;Fried plantain (optional)',
+ 'Blend peppers, onion, chilli and tomatoes.;Fry tomato paste in oil 2 minutes, add the blended sauce and cook 10 minutes.;Add spices, stock and rice, stir once.;Cover tightly and cook on low 25 minutes.;Fluff up and serve with fried plantain.','Famous in West Africa. Ghana and Nigeria argue about whose is best.'],
+['Jerk chicken with rice and beans|meat|world|50|3|2|plate|spicy|spicy onion garlic beans|🍗🌶️|1|rice|fancy|chicken|1',
+ '4 chicken thighs;Jerk paste: 2 spring onions, 1 chilli, 2 cloves garlic, 1 tsp allspice, 1 tsp thyme, 1 lime, 2 tbsp soy sauce, 1 tbsp brown sugar;150 g rice, 1 can kidney beans, 200 ml coconut milk;Mango or pineapple',
+ 'Blend the jerk paste and rub it on the chicken (longer is better).;Roast at 200 °C for 35 to 40 minutes.;Cook rice with beans, coconut milk, water and thyme.;Slice the mango.;Serve chicken on rice and beans with mango.'],
+['Apple, brie and walnut toastie|veg|euro|15|2|1|bread|creamy|cheese nuts|🍎🧀🍞|1|bread|cozy',
+ '4 slices sourdough bread;120 g brie, sliced;1 apple, thinly sliced;1 handful walnuts;Honey, butter;Salad',
+ 'Butter the outsides of the bread.;Fill with brie, apple, walnuts and a drizzle of honey.;Fry in a pan 3 minutes per side, pressing down.;Cut in half.;Eat with a little salad.'],
+['Pancakes for dinner|veg|world|25|2|1|plate|butter|egg cream|🥞🫐|1|eggs|cozy',
+ '200 g flour, 2 tsp baking powder, 1 tbsp sugar;2 eggs, 250 ml milk;Butter;Berries, banana, maple syrup;Or savoury: bacon, cheese',
+ 'Whisk flour, baking powder, sugar, eggs and milk to a thick batter.;Fry small pancakes in butter, flip when bubbles appear.;Keep them warm in a low oven.;Pile up with fruit and syrup.;Breakfast for dinner. Why not?'],
+['Coconut fish curry|fish|asia|30|2|1|bowl|spicy fresh|fish coconut onion garlic spicy|🐟🥥🍛|0|rice|fresh cozy',
+ '300 g white fish, in chunks;1 can coconut milk;1 onion, 2 cloves garlic, ginger;1 tbsp curry powder, 1 tsp turmeric, 1 chilli;2 tomatoes;Lime, coriander, rice',
+ 'Fry onion, garlic, ginger, chilli and spices 5 minutes.;Add tomatoes and coconut milk, simmer 10 minutes.;Add the fish and simmer gently 5 minutes.;Add lime and salt.;Serve with rice and coriander.'],
+['Cacio e pepe|veg|ita|15|2|2|pasta|creamy|cheese|🍝🧀|0|pasta|cozy',
+ '200 g spaghetti or tonnarelli;80 g pecorino, very finely grated;1 tbsp black pepper, freshly crushed',
+ 'Cook the pasta in less water than usual so the water gets starchy.;Toast the pepper in a dry pan.;Mix the cheese with a little pasta water into a paste.;Put the pasta in the pepper pan off the heat, add the cheese paste and toss fast with more water until creamy.;Eat right away. Only 3 ingredients!'],
+['Pasta puttanesca|fish|ita|25|2|1|pasta|tomato spicy|tomato garlic spicy fish|🍝🫒|0|pasta|cozy',
+ '200 g spaghetti;1 can (400 g) tomatoes;4 anchovies, 2 cloves garlic, chilli;1 handful black olives, 1 tbsp capers;Parsley',
+ 'Melt the anchovies in olive oil with garlic and chilli.;Add tomatoes, olives and capers, simmer 10 minutes.;Cook the spaghetti.;Toss pasta with the sauce.;Add parsley. Salty and spicy.'],
+['Chicken pot pie|meat|euro|50|3|2|oven|creamy|cream onion|🥧🍗|0|bread|cozy|chicken|1',
+ '2 chicken breasts, in cubes;1 onion, 2 carrots, 1 handful peas;2 tbsp butter, 2 tbsp flour;300 ml chicken stock, 100 ml cream;1 sheet puff pastry, 1 egg;Thyme',
+ 'Fry the chicken and vegetables in butter 5 minutes.;Stir in flour, then stock and cream; simmer until thick.;Pour into a dish, cover with puff pastry, cut a hole, brush with egg.;Bake at 200 °C for 25 minutes.;Golden top, creamy inside.'],
+['Gochujang cauliflower bites|vegan|asia|40|2|2|oven|spicy umami|spicy garlic|🥦🌶️|1|rice|cozy||1',
+ '1 cauliflower, in florets;80 g flour, 100 ml water;2 tbsp gochujang, 2 tbsp soy sauce, 2 tbsp maple syrup, 1 clove garlic;Sesame seeds, spring onion;Rice',
+ 'Heat the oven to 220 °C.;Dip florets in a batter of flour and water and bake 20 minutes.;Warm gochujang, soy, syrup and garlic into a sticky glaze.;Toss the florets in the glaze and bake 10 more minutes.;Sprinkle sesame and spring onion, serve with rice.']
+,
+['Pasta e ceci|vegan|ita|35|3|1|soup|tomato|beans garlic tomato onion|🍝🫘|0|pasta|cozy',
+ '150 g small pasta (ditalini or broken spaghetti);1 can (400 g) chickpeas (ceci), with their liquid;2 cloves garlic, 1 small onion or celery stick;1 sprig rosemary;1 tbsp tomato paste;800 ml vegetable stock;Olive oil, parmesan (optional), chilli flakes',
+ 'Gently fry onion, garlic and rosemary in 3 tbsp olive oil for 5 minutes.;Add the tomato paste, then the chickpeas with their liquid and the stock; simmer 10 minutes.;Take out the rosemary and blend or mash about half the chickpeas to make it creamy.;Add the pasta right into the pot and cook it in the soup, stirring often, until done (add water if it gets too thick).;Serve with a big drizzle of olive oil, black pepper, chilli flakes and parmesan.','A Roman nonna classic: somewhere between soup and pasta. It should be thick enough to eat with a fork or a spoon.'],
+['Pasta e fagioli|veg|ita|40|3|1|soup|tomato|beans garlic tomato onion cheese|🍝🫘🍅|0|pasta|cozy',
+ '150 g small pasta;1 can borlotti or white beans;1 onion, 1 carrot, 1 celery stick, finely chopped;2 cloves garlic, rosemary;1 can (400 g) tomatoes;800 ml vegetable stock;Parmesan, olive oil',
+ 'Fry onion, carrot, celery and garlic in olive oil for 8 minutes.;Add tomatoes, beans, rosemary and stock; simmer 15 minutes.;Mash some of the beans for a creamy soup.;Cook the pasta in the soup until done.;Serve with parmesan and olive oil.'],
+['Spaghetti alle vongole|fish|ita|25|2|2|pasta|fresh spicy|fish garlic spicy|🍝🐚|0|pasta|fancy',
+ '200 g spaghetti;500 g clams (vongole), washed;3 cloves garlic, 1 chilli;100 ml white wine;Parsley, olive oil, lemon',
+ 'Cook the spaghetti 2 minutes less than the packet says.;Fry garlic and chilli in olive oil, add clams and wine, lid on, 3 to 4 minutes until they open.;Throw away any clams that stay closed.;Add the spaghetti and a splash of pasta water and toss 1 to 2 minutes.;Finish with lots of parsley and lemon.'],
+['Gnocchi alla sorrentina|veg|ita|30|3|1|oven|tomato creamy|tomato cheese garlic|🥔🍅🧀|0|potato|cozy||1',
+ '500 g gnocchi;400 g passata, 1 clove garlic, basil;1 mozzarella;30 g parmesan',
+ 'Simmer passata with garlic, salt and basil for 10 minutes.;Boil the gnocchi until they float.;Mix with the sauce and put in an oven dish.;Top with torn mozzarella and parmesan.;Grill 5 to 8 minutes until bubbling.'],
+['Ribollita (Tuscan bread soup)|vegan|ita|50|3|1|soup|tomato|beans tomato onion garlic|🍲🥖🥬|1|bread|cozy',
+ '1 onion, 1 carrot, 1 celery stick;2 cloves garlic;1 can (400 g) tomatoes;1 can white beans;200 g kale or Savoy cabbage;1 litre vegetable stock;4 slices stale bread, olive oil',
+ 'Fry the chopped vegetables and garlic in olive oil 10 minutes.;Add tomatoes, beans, kale and stock and simmer 25 minutes.;Tear in the stale bread and stir until it soaks up the soup.;Let it rest 10 minutes; it gets thick.;Serve with lots of olive oil.']
+];
+C3.forEach(([m,ing,st,tip])=>{const [n,d,c,t,f,e,k,fl,x,p,cr,b,mo,mt,ov,w]=m.split('|');
+ D.push({n,d,c,t:+t,f:+f,e:+e,b:b.split(' '),m:mo.split(' '),i:ing.split(';'),s:st.split(';'),tip,tg:{x,mt,k,fl,p,cr:+cr,ov:+ov||0,w:w===''||w===undefined?1:+w}})});
+
+// x: contains, mt: meat type, k: kind, fl: flavours, ov: oven, w: 1 warm, 0 cold, .5 either, p: picture
+const TG={
+'Spaghetti aglio e olio':{x:'garlic spicy',k:'pasta',fl:'spicy butter',p:'🍝🧄'},
+'Pasta al pomodoro':{x:'tomato garlic cheese',k:'pasta',fl:'tomato',p:'🍝🍅'},
+'Spaghetti carbonara':{x:'pork egg cheese',mt:'pork',k:'pasta',fl:'creamy',p:'🍝🥓'},
+'Penne all\u2019arrabbiata':{x:'tomato garlic spicy',k:'pasta',fl:'tomato spicy',p:'🍝🌶️'},
+'Creamy lemon salmon pasta':{x:'fish cream garlic',k:'pasta',fl:'creamy fresh',p:'🍝🐟🍋'},
+'\u00c4lplermagronen':{x:'cheese cream onion',k:'pasta',fl:'creamy',p:'🧀🥔🍎'},
+'R\u00f6sti with fried egg':{x:'egg',k:'plate',fl:'butter',p:'🥔🍳'},
+'Z\u00fcrcher Geschnetzeltes':{x:'mushroom cream onion',mt:'chicken',k:'plate',fl:'creamy',p:'🍄🍗🍚'},
+'Cheese fondue':{x:'cheese garlic',k:'bread',fl:'creamy',p:'🫕🥖'},
+'Oven raclette':{x:'cheese onion',k:'oven',fl:'creamy',ov:1,p:'🧀🥔'},
+'Egg fried rice':{x:'egg onion',k:'bowl',fl:'umami',p:'🍚🥚'},
+'Chicken teriyaki bowl':{x:'',mt:'chicken',k:'bowl',fl:'umami',p:'🍗🍚🥒'},
+'Thai red curry with tofu':{cr:1,x:'coconut spicy',k:'bowl',fl:'spicy fresh',p:'🍛🥥'},
+'Chicken curry':{x:'onion garlic tomato spicy cream',mt:'chicken',k:'bowl',fl:'spicy tomato',p:'🍛🍗'},
+'Chana masala':{cr:1,x:'beans tomato onion garlic spicy',k:'bowl',fl:'spicy tomato',p:'🍛🫘'},
+'Quick ramen with soft egg':{cr:1,x:'egg mushroom',k:'soup',fl:'umami',p:'🍜🥚'},
+'Shakshuka':{cr:1,x:'egg tomato onion garlic spicy cheese',k:'plate',fl:'tomato spicy',p:'🍳🍅🥖'},
+'Cheese and herb omelette with salad':{x:'egg cheese',k:'plate',fl:'butter fresh',p:'🍳🥗'},
+'Chili con carne':{x:'beans tomato onion garlic spicy cheese cream',mt:'beef',k:'bowl',fl:'spicy tomato',p:'🌶️🫘🍚'},
+'Bean and cheese quesadillas':{x:'beans cheese',k:'bread',fl:'creamy',p:'🫓🧀🫘'},
+'Chicken fajitas':{x:'onion cheese cream',mt:'chicken',k:'bread',fl:'spicy fresh',p:'🌯🫑'},
+'Fish tacos with lime slaw':{cr:1,x:'fish cream',k:'bread',fl:'fresh',p:'🌮🐟🍋'},
+'Greek salad with pita':{x:'cheese onion tomato',k:'salad',fl:'fresh',w:0,p:'🥗🫒'},
+'Tomato soup with grilled cheese':{x:'tomato onion garlic cheese cream',k:'soup',fl:'tomato creamy',p:'🍅🍲🥪'},
+'Oven salmon with potatoes and green beans':{x:'fish',k:'plate',fl:'fresh butter',ov:1,p:'🐟🥔🍋'},
+'Sausage tray bake':{x:'pork onion',mt:'pork',k:'oven',fl:'umami',ov:1,p:'🌭🥔🫑'},
+'Mushroom risotto':{x:'mushroom cheese onion',k:'plate',fl:'creamy',p:'🍄🍚'},
+'Homemade pizza':{x:'tomato cheese',k:'oven',fl:'tomato creamy',ov:1,p:'🍕'},
+'Steak with garlic butter and potatoes':{x:'garlic',mt:'beef',k:'plate',fl:'butter',p:'🥩🥔🧈'},
+'Lentil and vegetable soup':{x:'beans tomato onion',k:'soup',fl:'tomato',p:'🍲🥕'},
+'Classic homemade burgers':{x:'cheese onion tomato',mt:'beef',k:'bread',fl:'umami',p:'🍔'},
+'Garlic prawn noodles':{x:'fish garlic spicy',k:'pasta',fl:'spicy umami',p:'🍜🦐'},
+'Gnocchi with sage butter':{x:'cheese',k:'pasta',fl:'butter',p:'🥔🧈🌿'},
+'Lasagne':{x:'tomato cheese onion garlic cream',mt:'beef',k:'oven',fl:'tomato creamy',ov:1,p:'🍝🧀'},
+'Couscous bowl with roast veg and hummus':{cr:1,x:'beans onion',k:'salad',fl:'fresh',ov:1,w:.5,p:'🥙🫑'},
+'Chicken schnitzel with potato salad':{x:'egg onion',mt:'chicken',k:'plate',fl:'butter',p:'🍗🥔🍋'},
+'Chicken Caesar salad':{x:'cheese egg garlic',mt:'chicken',k:'salad',fl:'fresh creamy',w:0,p:'🥗🍗'},
+'Salmon poke bowl':{cr:1,x:'fish',k:'bowl',fl:'fresh umami',w:0,p:'🍣🥑🍚'},
+'Pesto pasta with green beans':{x:'cheese garlic nuts',k:'pasta',fl:'fresh',p:'🍝🌿'},
+'Jacket potatoes with herb quark':{x:'cream',k:'oven',fl:'creamy fresh',ov:1,p:'🥔🌿'}
+};
+D.forEach(x=>{const g=TG[x.n]||x.tg||{};x.cr=g.cr||0;x.x=(g.x||'').split(' ').filter(Boolean);if(x.d==='fish'&&!x.x.includes('fish'))x.x.push('fish');x.mt=g.mt||'';x.k=g.k||'any';x.fl=(g.fl||'').split(' ');x.ov=g.ov||0;x.w=g.w??1;x.p=g.p||'🍽️'});
+const NOL=Object.fromEntries(Q.find(q=>q.k==='no').o.map(o=>[o[0],o[1].toLowerCase()]));
+// Ingredient catalogue: group: id=Label(/synonyms)=picture=flag (h hard veg, l leafy/soft)
+const CAT_SRC={
+'Vegetables':'beetroot=Beetroot/beet=🟣=h;potato=Potatoes=🥔=h;sweetpotato=Sweet potato=🍠=h;carrot=Carrots=🥕=h;onion=Onions=🧅=;leek=Leek=🧅=;springonion=Spring onions=🌱=l;garlic=Garlic=🧄=;tomato=Tomatoes=🍅=l;pepper=Bell pepper/peppers=🫑=;chilli=Chilli/jalapeño=🌶️=;courgette=Courgette/zucchini=🥒=;aubergine=Aubergine/eggplant=🍆=;cucumber=Cucumber=🥒=l;broccoli=Broccoli=🥦=;cauliflower=Cauliflower=🥦=;cabbage=Cabbage=🥬=;redcabbage=Red cabbage=🟣=;sauerkraut=Sauerkraut=🥬=;sprouts=Brussels sprouts=🥬=;kale=Kale=🥬=l;spinach=Spinach=🥬=l;lettuce=Lettuce/romaine=🥬=l;rocket=Rocket/arugula=🌿=l;asparagus=Asparagus=🌱=;greenbeans=Green beans=🫛=;peas=Peas=🫛=;corn=Sweetcorn/corn=🌽=;mushroom=Mushrooms=🍄=;pumpkin=Pumpkin=🎃=h;squash=Butternut squash/squash=🎃=h;celery=Celery=🥬=;celeriac=Celeriac=🥔=h;fennel=Fennel=🌿=;radish=Radishes=🔴=l;parsnip=Parsnip=🥕=h;kohlrabi=Kohlrabi=🥬=h;artichoke=Artichokes=🌿=;avocado=Avocado=🥑=l;olives=Olives=🫒=l;pakchoi=Pak choi/bok choy=🥬=l;beansprouts=Bean sprouts=🌱=l;ginger=Ginger=🫚=;shallot=Shallots=🧅=',
+'Fruit':'lemon=Lemon=🍋=;lime=Lime=🍋=;orange=Orange=🍊=;apple=Apple=🍎=;pear=Pear=🍐=;banana=Banana=🍌=;mango=Mango=🥭=;pineapple=Pineapple=🍍=;pomegranate=Pomegranate=🔴=;berries=Berries/blueberries=🫐=;strawberry=Strawberries=🍓=;grapes=Grapes=🍇=;figs=Figs=🟤=;dates=Dates=🟤=;raisins=Raisins=🍇=;coconut=Coconut=🥥=;peach=Peach=🍑=;watermelon=Watermelon=🍉=;cherries=Cherries=🍒=;apricot=Apricots=🍑=;plantain=Plantain=🍌=',
+'Meat':'chicken=Chicken=🍗=;wings=Chicken wings=🍗=;turkey=Turkey=🦃=;mince=Minced beef/mince=🥩=;steak=Steak/beef=🥩=;pork=Pork chops/pork=🐖=;bacon=Bacon/guanciale/pancetta=🥓=;ham=Ham/prosciutto=🍖=;sausage=Sausages/bratwurst=🌭=;chorizo=Chorizo=🌭=;salami=Salami=🍕=;lamb=Lamb=🐑=;duck=Duck=🦆=;veal=Veal=🐄=',
+'Fish & seafood':'salmon=Salmon=🐟=;tuna=Tuna=🐟=;whitefish=White fish/cod=🐟=;prawns=Prawns/shrimp=🦐=;mussels=Mussels=🐚=;smokedsalmon=Smoked salmon=🐟=;squid=Squid=🦑=;sardines=Sardines/anchovies=🐟=;surimi=Surimi/crab=🦀=',
+'Eggs & dairy':'eggs=Eggs=🥚=;butter=Butter=🧈=;milk=Milk=🥛=;cream=Cream=🥛=;yoghurt=Yoghurt=🥛=;quark=Quark/sour cream=🥛=;feta=Feta=🧀=;mozzarella=Mozzarella=🧀=;parmesan=Parmesan/pecorino=🧀=;cheddar=Cheddar=🧀=;gruyere=Gruyère/mountain cheese=🧀=;goatcheese=Goat cheese=🐐=;halloumi=Halloumi/paneer=🧀=;ricotta=Ricotta=🧀=;mascarpone=Mascarpone=🧀=;bluecheese=Blue cheese=🧀=;raclette=Raclette cheese=🧀=;creamcheese=Cream cheese=🧀=;brie=Brie=🧀=',
+'Pasta, rice & bread':'pasta=Pasta/spaghetti/penne/macaroni=🍝=;noodles=Noodles/ramen/udon=🍜=;rice=Rice=🍚=;risottorice=Risotto rice=🍚=;couscous=Couscous=🥣=;bulgur=Bulgur=🥣=;quinoa=Quinoa=🥣=;oats=Oats=🥣=;bread=Bread/sourdough=🍞=;baguette=Baguette=🥖=;tortillas=Tortillas/wraps=🫓=;pita=Pita/flatbread=🫓=;naan=Naan=🫓=;puffpastry=Puff pastry=🥐=;pizzadough=Pizza dough=🍕=;gnocchi=Gnocchi=🥔=;polenta=Polenta=🌽=;flour=Flour=🌾=;ricepaper=Rice paper=⚪=',
+'Beans, tofu & co':'chickpeas=Chickpeas=🫘=;lentils=Lentils=🫘=;blackbeans=Black beans=🫘=;kidneybeans=Kidney beans=🫘=;whitebeans=White beans=🫘=;edamame=Edamame=🫛=;tofu=Tofu=⬜=;tempeh=Tempeh=🟫=',
+'Nuts & seeds':'peanuts=Peanuts=🥜=;peanutbutter=Peanut butter=🥜=;almonds=Almonds=🌰=;walnuts=Walnuts=🌰=;cashews=Cashews=🌰=;pinenuts=Pine nuts=🌰=;pistachios=Pistachios=🌰=;sesame=Sesame seeds=⚪=;chestnuts=Chestnuts=🌰=;seeds=Pumpkin or sunflower seeds=🌻=',
+'Herbs & spices':'basil=Basil=🌿=;parsley=Parsley=🌿=;coriander=Coriander/cilantro=🌿=;mint=Mint=🌿=;dill=Dill=🌿=;rosemary=Rosemary=🌿=;thyme=Thyme=🌿=;sage=Sage=🌿=;chives=Chives=🌿=;oregano=Oregano=🌿=;cumin=Cumin=🟤=;paprika=Paprika=🔴=;curry=Curry powder/garam masala=🟡=;cinnamon=Cinnamon=🟤=;turmeric=Turmeric=🟡=;chilliflakes=Chilli flakes=🌶️=;saffron=Saffron=🟠=;vanilla=Vanilla=🍦=',
+'Sauces & pantry':'oliveoil=Olive oil=🫒=;soy=Soy sauce=🥢=;honey=Honey=🍯=;maple=Maple syrup=🍁=;mustard=Mustard=🟡=;ketchup=Ketchup=🍅=;mayo=Mayonnaise/mayo=🥚=;pesto=Pesto=🌿=;passata=Passata/tomato sauce=🍅=;cannedtomato=Canned tomatoes=🥫=;coconutmilk=Coconut milk=🥥=;stock=Stock/broth=🍲=;miso=Miso=🥣=;gochujang=Gochujang=🌶️=;sriracha=Sriracha=🌶️=;currypaste=Curry paste=🍛=;tahini=Tahini=⚪=;hummus=Hummus=🫘=;vinegar=Vinegar/balsamic=🍶=;sugar=Sugar=🍬=;chocolate=Chocolate=🍫=;wine=Wine=🍷=;bbq=BBQ sauce=🍖=;kimchi=Kimchi=🥬=;capers=Capers=🫒='
+};
+const CAT=[],CI={};
+for(const [g,s] of Object.entries(CAT_SRC))s.split(';').forEach(e=>{const [id,lab,p,fl]=e.split('=');const names=lab.split('/');const it={id,g,n:names[0],kw:names.map(w=>w.toLowerCase()),p,h:fl==='h',l:fl==='l'};CAT.push(it);CI[id]=it});
+// which "never" tags each catalogue item would add
+const NOMAP={mushroom:'mushroom',tomato:'tomato',passata:'tomato',cannedtomato:'tomato',ketchup:'tomato',onion:'onion',leek:'onion',shallot:'onion',springonion:'onion',garlic:'garlic',chilli:'spicy',chilliflakes:'spicy',gochujang:'spicy',sriracha:'spicy',eggs:'egg',mayo:'egg',cream:'cream',milk:'cream',yoghurt:'cream',quark:'cream',coconut:'coconut',coconutmilk:'coconut',pork:'pork',bacon:'pork',ham:'pork',sausage:'pork',chorizo:'pork',salami:'pork',chickpeas:'beans',lentils:'beans',blackbeans:'beans',kidneybeans:'beans',whitebeans:'beans',hummus:'beans'};
+['feta','mozzarella','parmesan','cheddar','gruyere','goatcheese','halloumi','ricotta','mascarpone','bluecheese','raclette','creamcheese','brie'].forEach(k=>NOMAP[k]='cheese');
+['peanuts','peanutbutter','almonds','walnuts','cashews','pinenuts','pistachios','chestnuts'].forEach(k=>NOMAP[k]='nuts');
+['salmon','tuna','whitefish','prawns','mussels','smokedsalmon','squid','sardines','surimi'].forEach(k=>NOMAP[k]='fish');
+const MEAT=new Set(['chicken','wings','turkey','mince','steak','pork','bacon','ham','sausage','chorizo','salami','lamb','duck','veal']);
+const FISH=new Set(['salmon','tuna','whitefish','prawns','mussels','smokedsalmon','squid','sardines','surimi']);
+const ANIMAL=new Set([...MEAT,...FISH,'eggs','butter','milk','cream','yoghurt','quark','feta','mozzarella','parmesan','cheddar','gruyere','goatcheese','halloumi','ricotta','mascarpone','bluecheese','raclette','creamcheese','brie','honey','mayo']);
+const allowedPick=(id,a)=>{if(NOMAP[id]&&(a.no||[]).includes(NOMAP[id]))return false;if((a.diet==='veg'||a.diet==='vegan')&&(MEAT.has(id)||FISH.has(id)))return false;if(a.diet==='vegan'&&ANIMAL.has(id))return false;return true};
+// tag every dish with the catalogue items its ingredient list mentions
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+CAT.forEach(it=>it.re=new RegExp('\\b('+it.kw.map(k=>esc(k.replace(/(es|s)$/,''))).join('|')+')','i'));
+D.forEach(x=>{const txt=x.i.join(' ; ');x.has=CAT.filter(it=>it.re.test(txt)).map(it=>it.id)});
+// fix overlaps
+D.forEach(x=>{const t=x.i.join(' ').toLowerCase();if(x.has.includes('sweetpotato'))x.has=x.has.filter(h=>h!=='potato'||/(^|[^t] )potato/.test(t.replace(/sweet potato/g,'')));if(/peanut butter/.test(t)&&!/peanuts\b|crushed peanuts|, peanuts/.test(t))x.has=x.has.filter(h=>h!=='peanuts');if(/risotto rice|paella rice|sushi rice/.test(t))x.has.push('risottorice')});
+
+// ---------- chef's creation from picked ingredients ----------
+function invent(a){
+  const P=(a.want||[]).filter(id=>CI[id]&&allowedPick(id,a)).map(id=>CI[id]);
+  if(!P.length)return null;
+  const no=a.no||[],ok=t=>!no.includes(t);
+  const by=g=>P.filter(p=>p.g===g);
+  let veg=[...by('Vegetables'),...by('Fruit').filter(p=>!['lemon','lime'].includes(p.id))].slice(0,5);
+  let prot=[...by('Meat'),...by('Fish & seafood'),...by('Beans, tofu & co'),...P.filter(p=>['eggs','halloumi','feta','goatcheese','mozzarella'].includes(p.id))];
+  const carbs=by('Pasta, rice & bread').filter(p=>p.id!=='flour');
+  const cheese=by('Eggs & dairy').filter(p=>!['eggs','butter','milk'].includes(p.id));
+  const herbs=by('Herbs & spices'),sauce=by('Sauces & pantry'),nuts=by('Nuts & seeds'),citrus=P.filter(p=>['lemon','lime'].includes(p.id));
+  const d=a.diet;
+  if(!prot.length){const def=d==='vegan'?'chickpeas':d==='veg'?(ok('egg')?'eggs':'chickpeas'):d==='fish'?'salmon':d==='meat'?({beef:'steak',pork:'sausage'}[a.mt]||'chicken'):null;if(def&&allowedPick(def,a)&&!(def==='chickpeas'&&!ok('beans')))prot=[CI[def]]}
+  prot=prot.slice(0,2);
+  const has=id=>P.some(p=>p.id===id);
+  const cid=carbs[0]?.id;
+  // choose template
+  let T=a.kind;
+  const map={pasta:'pasta',bowl:a.cuis==='asia'?'stirfry':'curry',soup:'soup',bread:'tacos',oven:'traybake',plate:has('eggs')&&prot[0]?.id==='eggs'?'frittata':'traybake',salad:'bowl'};
+  T=map[T]||null;
+  if(!T){if(['pasta','noodles','gnocchi'].includes(cid))T=cid==='noodles'?'stirfry':'pasta';else if(cid==='risottorice')T='risotto';else if(['tortillas','pita','naan'].includes(cid))T='tacos';else if(['couscous','bulgur','quinoa'].includes(cid))T='bowl';else if(a.cuis==='asia')T=has('coconutmilk')||has('curry')||has('currypaste')?'curry':'stirfry';else if(a.cuis==='mex')T='tacos';else if(a.cuis==='ita')T=cid==='rice'?'risotto':'pasta';else if(prot[0]?.id==='eggs')T='frittata';else if(a.w==='cold')T='bowl';else if(a.mood==='cozy'&&veg.some(v=>v.h))T='soup';else if(a.ov==='stove')T='stirfry';else T='traybake'}
+  if(a.w==='cold'&&T!=='bowl')T='bowl';
+  if(a.ov==='stove'&&T==='traybake')T='stirfry';
+  if(T==='frittata'&&!ok('egg'))T='traybake';
+  if(!veg.length)veg=[CI[ok('tomato')&&T!=='stirfry'?'tomato':'pepper'],CI['spinach']];
+  if(T==='traybake'&&veg.every(v=>v.l)&&a.ov!=='oven')T='stirfry';
+  const L=arr=>arr.map(x=>x.n.toLowerCase());
+  const list=w=>w.length<2?(w[0]||''):w.slice(0,-1).join(', ')+' and '+w[w.length-1];
+  const hard=veg.filter(v=>v.h),soft=veg.filter(v=>!v.h);
+  const vN=list(L(veg)),hN=list(L(hard)),sN=list(L(soft)),pr=prot[0],pN=pr?pr.n.toLowerCase():'';
+  const herbN=herbs.filter(h=>!['cumin','paprika','curry','cinnamon','turmeric','chilliflakes','saffron','vanilla'].includes(h.id)).map(h=>h.n.toLowerCase());
+  const spiceN=herbs.filter(h=>['cumin','paprika','curry','cinnamon','turmeric','chilliflakes','saffron'].includes(h.id)).map(h=>h.n.toLowerCase());
+  const top=[...(prot[0]&&!['eggs'].includes(prot[0].id)?[prot[0]]:[]),...veg,...cheese,...prot.slice(1)].filter((v,i,s)=>s.indexOf(v)===i);
+  const nm=list(top.slice(0,2).map(t=>t.n.replace(/^./,c=>c.toUpperCase())).map((t,i)=>i?t.toLowerCase():t))||'Mixed';
+  const amt=v=>v.l?'1 handful':v.g==='Fruit'?'2':(v.id==='garlic'?'3 cloves':v.id==='chilli'?'1':v.id==='ginger'?'1 thumb':Math.round(400/Math.max(1,veg.length)/10)*10+' g');
+  const pAmt=p=>MEAT.has(p.id)?'300 g':FISH.has(p.id)?(['tuna','sardines'].includes(p.id)?'1 can':'250 g'):p.g==='Beans, tofu & co'?(p.id==='tofu'||p.id==='tempeh'?'200 g':'1 can'):p.id==='eggs'?'6':'150 g';
+  const cAmt=c=>({pasta:'200 g',noodles:'2 portions',rice:'150 g',risottorice:'160 g',couscous:'150 g',bulgur:'150 g',quinoa:'150 g',gnocchi:'500 g',polenta:'150 g',tortillas:'6',pita:'4',naan:'2',bread:'4 slices',baguette:'1',puffpastry:'1 sheet',pizzadough:'1 ball',oats:'100 g',ricepaper:'8 sheets'}[c.id]||'200 g');
+  const I=[];
+  prot.forEach(p=>I.push(`${pAmt(p)} ${p.n.toLowerCase()}`));
+  veg.forEach(v=>I.push(`${amt(v)} ${v.n.toLowerCase()}`));
+  let carb=carbs[0];
+  const defC={stirfry:'rice',curry:'rice',tacos:'tortillas',bowl:'couscous',pasta:'pasta',risotto:'risottorice',soup:'bread'}[T];
+  if(!carb&&defC)carb=CI[defC];
+  if(carb)I.push(`${cAmt(carb)} ${carb.n.toLowerCase()}`);
+  cheese.filter(c=>!prot.includes(c)).forEach(c=>I.push(`50 g ${c.n.toLowerCase()}`));
+  nuts.forEach(n=>I.push(`1 handful ${n.n.toLowerCase()}`));
+  herbs.forEach(h=>I.push(spiceN.includes(h.n.toLowerCase())?`1 tsp ${h.n.toLowerCase()}`:`1 handful ${h.n.toLowerCase()}`));
+  sauce.forEach(s=>I.push(`${['coconutmilk','cannedtomato','passata','stock'].includes(s.id)?'400 ml':'2 tbsp'} ${s.n.toLowerCase()}`));
+  citrus.forEach(c=>I.push(`1 ${c.n.toLowerCase()}`));
+  const base=[];
+  if(ok('onion')&&!has('onion')&&['stirfry','soup','curry','risotto','pasta','tacos'].includes(T))base.push('1 onion');
+  if(ok('garlic')&&!has('garlic')&&T!=='bowl')base.push('2 cloves garlic');
+  I.push(...base,'Olive oil, salt, pepper');
+  const herbEnd=herbN.length?list(herbN):'';
+  const extra=[...L(cheese.filter(c=>!prot.includes(c))),...L(nuts)];
+  const finish=[herbEnd&&`sprinkle ${herbEnd}`,extra.length&&`top with ${list(extra)}`,citrus.length&&`squeeze over the ${list(L(citrus))}`].filter(Boolean);
+  const fin=finish.length?finish.join(', ').replace(/^./,c=>c.toUpperCase())+'.':'Taste and add salt and pepper.';
+  const sauceN=list(L(sauce));
+  const pCook=p=>!p?'':MEAT.has(p.id)?`Cut the ${p.n.toLowerCase()} into pieces and fry in hot oil until browned and cooked through (${['chicken','wings','turkey','pork','sausage','duck'].includes(p.id)?'6 to 8':'3 to 5'} minutes). Take it out.`:FISH.has(p.id)?`Fry the ${p.n.toLowerCase()} 2 to 4 minutes until just cooked, then take it out.`:p.id==='tofu'||p.id==='tempeh'||p.id==='halloumi'?`Cut the ${p.n.toLowerCase()} into cubes and fry until golden. Take it out.`:p.g==='Beans, tofu & co'?`Drain and rinse the ${p.n.toLowerCase()}.`:'';
+  let S2=[],nameT='',k=T,t=30,ov=0,w=1,fl=['fresh'];
+  const onionStep=base.includes('1 onion')||has('onion')?'Fry the chopped onion'+(base.includes('2 cloves garlic')||has('garlic')?' and garlic':'')+' in oil for 5 minutes.':'Heat a little oil in the pan.';
+  switch(T){
+   case 'traybake':nameT=`${nm} tray bake`;ov=1;t=45;k='oven';
+    S2=['Heat the oven to 200 °C.',`Cut the ${list(L(veg.filter(v=>!v.l)))||vN} into bite-size pieces${hard.length&&soft.length?` (make the ${hN} smaller, they need longer)`:''}.`,`Toss everything on a tray with olive oil, salt, pepper${spiceN.length?' and '+list(spiceN):''}${sauce.length?' and a little '+sauceN:''}.`,pr?(MEAT.has(pr.id)?`Add the ${pN} and roast everything 35 to 40 minutes, turning once.`:FISH.has(pr.id)?`Roast the vegetables 20 minutes, then put the ${pN} on top and roast 12 to 15 minutes more.`:`Roast 25 minutes, then add the ${pN} and roast 10 minutes more.`):'Roast 30 to 35 minutes, turning once, until golden.',(veg.some(v=>v.l)&&veg.some(v=>!v.l)?`Add the ${list(L(veg.filter(v=>v.l)))} for the last 5 minutes. `:'')+fin+(carb?` Serve with the ${carb.n.toLowerCase()}.`:'')];break;
+   case 'stirfry':nameT=`${nm} stir-fry`;k='bowl';t=25;fl=['umami'];
+    S2=[`Cook the ${carb.n.toLowerCase()}.`,`Cut the ${vN} into thin strips${hard.length&&soft.length?`, the ${hN} extra thin`:''}.`,pCook(pr)||onionStep,`In a very hot pan, fry ${hard.length&&soft.length?`the ${hN} first for 3 minutes, then the ${sN}`:'the '+vN} for 3 to 4 minutes so they stay crunchy.`,`Put the ${pN||'everything'} back, add ${sauce.length?sauceN:'3 tbsp soy sauce and 1 tsp honey'} and toss for 1 minute.`,fin+` Serve on the ${carb.n.toLowerCase()}.`];break;
+   case 'pasta':nameT=`${nm} pasta`;k='pasta';t=25;fl=['creamy'];
+    S2=[`Boil the ${carb.n.toLowerCase()} in salted water${hard.length?`, with the ${hN} cut into small cubes for the last 8 minutes`:''}.`,pCook(pr)||onionStep,`Fry ${sN?'the '+sN:'the vegetables'} in olive oil${base.includes('2 cloves garlic')?' with the garlic':''} for 5 minutes${sauce.length?`, then add the ${sauceN}`:''}.`,`Drain the pasta, keep a cup of the water, and toss everything together with a splash of it until glossy.`,fin];break;
+   case 'risotto':nameT=`${nm} risotto`;k='plate';t=40;fl=['creamy'];
+    S2=[onionStep,`Add the rice and stir 1 minute, then add ${hard.length?'the '+hN+' in tiny cubes':'the vegetables'}.`,`Add 800 ml hot stock ladle by ladle, stirring, for 18 minutes${sN&&hard.length?`; add the ${sN} for the last 5`:''}.`,pr?pCook(pr)+' Stir it in at the end.':`Stir in a knob of butter.`,`Off the heat stir in butter${cheese.length?' and the '+list(L(cheese)):' and parmesan if you have it'}. `+fin];break;
+   case 'soup':nameT=`${nm} soup`;k='soup';t=40;fl=['creamy'];
+    S2=[onionStep,`Add the ${vN}, chopped, and fry 3 minutes${spiceN.length?' with the '+list(spiceN):''}.`,`Pour in 1 litre of stock${has('coconutmilk')?' and the coconut milk':''} and simmer 20 to 25 minutes until soft.`,`Blend smooth (or leave it chunky).${pr?' '+(pCook(pr)||'')+` Add the ${pN} to the bowls.`:''}`,fin+(carb?` Eat with ${carb.n.toLowerCase()}.`:'')];break;
+   case 'frittata':nameT=`${nm} frittata`;k='plate';t=25;fl=['butter'];
+    S2=[`Cut the ${vN} small and fry in an ovenproof pan for 8 minutes${hard.length?` (the ${hN} first, they take longer)`:''}.`,`Beat 6 eggs with salt, pepper${cheese.length?' and the '+list(L(cheese)):''}.`,`Pour the eggs over the vegetables and cook on low heat 8 minutes without stirring.`,`Put it under the oven grill for 3 to 5 minutes until puffy and set.`,fin+' Cut into wedges.'];break;
+   case 'bowl':nameT=`${nm} bowl`;k='salad';t=25;w=0.5;fl=['fresh'];
+    S2=[`Cook the ${carb.n.toLowerCase()} and let it cool a little.`,hard.length?`Roast or pan-fry the ${hN} in cubes for 20 minutes; slice the ${sN||'rest'} raw.`:`Chop the ${vN}.`,pCook(pr)||'Make a dressing: 3 tbsp olive oil, 1 tbsp lemon juice or vinegar, salt, pepper.',`Mix the ${carb.n.toLowerCase()} with ${sauce.length?'the '+sauceN:'olive oil and lemon'} and put it in bowls.`,`Arrange everything on top. `+fin];break;
+   case 'curry':nameT=`${nm} curry`;k='bowl';t=35;fl=['spicy'];
+    S2=[`Cook the ${carb.n.toLowerCase()}.`,onionStep+` Add 1 tbsp ${has('currypaste')?'curry paste':'curry powder'}${spiceN.length?' and the '+list(spiceN):''} and fry 1 minute.`,pr?(MEAT.has(pr.id)?`Add the ${pN} in pieces and brown it.`:`Get the ${pN} ready.`):'Get everything ready.',`Add the ${vN} and ${has('coconutmilk')?'the coconut milk':has('cannedtomato')?'the canned tomatoes':'400 ml coconut milk or canned tomatoes'}; simmer 15 to 20 minutes${pr&&!MEAT.has(pr.id)?`, adding the ${pN} for the last 5`:''}.`,fin+` Serve with the ${carb.n.toLowerCase()}.`];break;
+   case 'tacos':nameT=`${nm} tacos`;k='bread';t=30;fl=['spicy','fresh'];
+    S2=[pr?`Season the ${pN} with cumin, paprika, salt and a squeeze of lime. `+(pCook(pr)||''):'Mix 1 tsp cumin, 1 tsp paprika and salt.',hard.length?`Cut the ${hN} into small cubes and pan-fry 10 to 12 minutes until soft and brown.`:`Fry the ${vN} in strips for 5 minutes with the spices.`,soft.length&&hard.length?`Chop the ${sN} small.`:`Make a quick salsa: chopped tomato, onion, lime, salt (if you like).`,`Warm the ${carb.n.toLowerCase()} in a dry pan.`,`Fill them at the table. `+fin];break;
+  }
+  const cont=[...new Set(P.map(p=>NOMAP[p.id]).filter(Boolean))];
+  const dd=prot.some(p=>MEAT.has(p.id))?'meat':prot.some(p=>FISH.has(p.id))?'fish':P.some(p=>ANIMAL.has(p.id))||prot.some(p=>p.id==='eggs')?'veg':'vegan';
+  return{n:nameT,d:dd,c:a.cuis||'any',t,f:2,e:2,i:I,s:S2.filter(Boolean),tip:'The chef invented this from what you picked. Taste as you go and adjust!',x:cont,k,fl,ov,w,cr:1,p:top.slice(0,3).map(t=>t.p).join(''),b:['any'],m:[],mt:'',gen:1,has:P.map(p=>p.id)};
+}
+const LAB={meat:'with meat',fish:'with fish',veg:'vegetarian',vegan:'vegan'};
+let S={step:0,a:{},rank:[],pick:0,done:[]};
+const $=i=>document.getElementById(i);
+
+function score(x,a){
+  let s=0,why=[];
+  const T=+a.time;
+  if(x.t<=T){s+=4;why.push(`ready in about ${x.t} minutes`)}else s-=(x.t>T*2?8:4);
+  const d=a.diet;
+  if(d==='veg'&&!['veg','vegan'].includes(x.d))return{s:-999};
+  if(d==='vegan'&&x.d!=='vegan')return{s:-999};
+  if((d==='meat'||d==='fish')&&x.d===d){s+=5;why.push(LAB[x.d])}else if(d==='meat'||d==='fish')s-=3;
+  if(d==='vegan'||d==='veg')why.push(LAB[x.d]);
+  if(x.x.some(t=>(a.no||[]).includes(t)))return{s:-999};
+  if(a.mt&&a.mt!=='any'&&x.d==='meat'){if(x.mt===a.mt){s+=4}else s-=4}
+  if(a.w==='warm'&&x.w===0)s-=4;if(a.w==='cold'){if(x.w===0){s+=3;why.push('cold and fresh')}else if(x.w===1)s-=3}
+  if(a.kind&&a.kind!=='any'&&x.k===a.kind){s+=3;why.push('the kind of dish you wanted')}
+  if(a.fl&&a.fl!=='any'&&x.fl.includes(a.fl)){s+=3;why.push('the taste you are craving')}
+  if(a.ov==='oven'){if(x.ov){s+=2;why.push('made in the oven')}}else if(a.ov==='stove'&&x.ov)s-=4;
+  if(a.adv==='2'){if(x.cr){s+=5;why.push('something new to try')}else s-=2}else if(a.adv==='0'&&x.cr)s-=3;else if(a.adv==='1'&&x.cr)s+=1;
+  const W=(a.want||[]).filter(id=>CI[id]&&allowedPick(id,a));
+  if(W.length){const m=W.filter(id=>x.has.includes(id));if(m.length){s+=Math.min(m.length,4)*3.5;why.push('has '+m.map(id=>CI[id].n.toLowerCase()).join(', '))}else s-=3}
+  if(a.base!=='any'){if(x.b.includes(a.base)){s+=4;why.push('uses what you have')}}
+  if(a.mood!=='any'&&x.m.includes(a.mood)){s+=3;why.push({cozy:'cozy',fresh:'healthy and light',fancy:'good to impress'}[a.mood])}
+  if(a.cuis!=='any'){if(x.c===a.cuis){s+=3;why.push('from the kitchen you picked')}else s-=1}
+  const h=+a.hunger;s+=2-Math.abs(h-x.f)*1.5;
+  if(h===x.f&&h===3)why.push('properly filling');
+  const e=+a.eff;s+=1.5-Math.abs(e-x.e)*1.2;
+  if(e===1&&x.e===1)why.push('little washing up');
+  return{s:s+Math.random()*0.5,why};
+}
+function scale(line,f){
+  if(f===1)return line;
+  return line.replace(/^(\d+(?:\.\d+)?)(\/(\d+))?/,(m,n,sl,den)=>{
+    let v=(den?n/den:+n)*f;
+    if(v>=10)v=Math.round(v/5)*5||Math.round(v);
+    else v=Math.round(v*2)/2;
+    const w=Math.floor(v),fr=v-w;
+    return fr?(w?w+'½':'½'):String(w);
+  });
+}
+
+const QP={
+want:{},
+adv:{'0':'Safe and delicious.','1':'Balanced, like a true chef.','2':'Adventure mode activated!'},
+time:{'15':'Speed run! Let\u2019s go.','30':'Half an hour, a classic.','60':'Ooh, time to do it properly.','999':'A whole evening? Fancy.'},
+hunger:{'1':'Just a little nibble, got it.','2':'Normal hungry, normal heroes.','3':'Hide the horse!'},
+diet:{any:'An open-minded eater, nice.',meat:'Carnivore mode on.',fish:'Splash!',veg:'Veggie power!',vegan:'Plants only, respect.'},
+mt:{chicken:'Bawk bawk.',beef:'Moo.',pork:'Oink.',any:'Any meat will do.'},
+w:{warm:'Warming up the pans…',cold:'Chill choice.',any:'Easygoing, I like it.'},
+kind:{pasta:'Pasta la vista, hunger.',soup:'Slurp time.',bread:'Wrap it up!',oven:'Preheating…',salad:'Crunch crunch.',any:'Living dangerously!'},
+fl:{creamy:'Cheese is always the answer.',spicy:'Fire extinguisher ready.',fresh:'Zesty!',umami:'Savoury, the best taste.',butter:'Butter makes it better.'},
+cuis:{ita:'Mamma mia!',asia:'Grab your chopsticks.',euro:'Hopp Schwiiz!',mex:'¡Arriba!',any:'Mystery trip!'},
+ppl:{'1':'Table for one, the chef\u2019s favourite guest.','6':'Party time!'}};
+const GQ=['Good choice!','Noted, chef.','The chef nods.','Yum, I see where this is going.','Interesting…','Perfect.'];
+const quip=(k,v)=>{const t=QP[k]?.[v]||GQ[Math.floor(Math.random()*GQ.length)];say(t,MOODV[k]?.[v]||MOODQ[k]||'happy')};
+const act=()=>Q.filter(q=>!q.when||q.when(S.a));
+function plate(){
+  const L=act().length,n=Math.min(S.step,L);
+  $('arc').style.strokeDashoffset=301.6*(1-n/L);
+  $('ptxt').textContent=S.step>=L?'Done!':n+'/'+L;
+}
+function pickInfo(){const L=S.a.want||[];$('chosen').textContent=L.length?'In your basket: '+L.map(id=>CI[id].n).join(', '):'Nothing picked yet.';$('next').textContent=L.length?`Next (${L.length} picked)`:'Skip, I don\u2019t mind'}
+function showQ(){
+  $('q').hidden=false;$('res').hidden=true;
+  const A=act(),q=A[S.step];
+  $('q').classList.toggle('picking',!!q.pick);
+  $('crave').hidden=S.step!==0;$('swipe').hidden=true;$('book').hidden=true;
+  $('count').textContent=`Question ${S.step+1} of ${A.length}`;
+  $('qt').textContent=q.t;$('qh').textContent=q.h||'';$('qh').hidden=!q.h;
+  const sel=v=>q.multi?(S.a[q.k]||[]).includes(v):S.a[q.k]===v;
+  $('opts').className='opts'+(q.multi?' multi':'');
+  if(q.pick){
+    const L=S.a.want||[];
+    $('opts').className='pickwrap';
+    const groups=[...new Set(CAT.map(c=>c.g))];
+    $('opts').innerHTML=`<input id="srch" type="search" placeholder="Search, e.g. beetroot, feta, honey…" autocomplete="off"><p id="chosen" class="chosen"></p>`+groups.map(g=>`<h3 class="grp">${g}</h3><div class="opts small">${CAT.filter(c=>c.g===g).map(c=>{const ok=allowedPick(c.id,S.a);return `<button class="opt${L.includes(c.id)?' on':''}${ok?'':' off'}" data-v="${c.id}" aria-pressed="${L.includes(c.id)}"${ok?'':' disabled'} data-s="${c.kw.join(' ')}"><span class="pic">${c.p}</span><span class="lab">${c.n}</span></button>`}).join('')}</div>`).join('');
+    $('srch').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();document.querySelectorAll('.pickwrap .opt').forEach(b=>b.hidden=v&&!b.dataset.s.includes(v));document.querySelectorAll('.pickwrap .grp').forEach(g=>{const n=g.nextElementSibling;g.hidden=n.hidden=![...n.children].some(b=>!b.hidden)})});
+    pickInfo();$('next').hidden=false;$('back').hidden=S.step===0;plate();window.scrollTo({top:0});return;
+  }
+  $('opts').innerHTML=q.o.map(([v,l,s,p])=>`<button class="opt${sel(v)?' on':''}" data-v="${v}" aria-pressed="${sel(v)}"><span class="pic">${p}</span><span class="lab">${l}${s?`<small>${s}</small>`:''}</span>${q.multi?'<span class="x">✕</span>':''}</button>`).join('');
+  $('next').hidden=!q.multi;
+  if(q.multi){const n=(S.a[q.k]||[]).length;$('next').textContent=n?`Next (${n} crossed out)`:'Next, I eat all of these'}
+  $('back').hidden=S.step===0;
+  plate();window.scrollTo({top:0});
+}
+const dishOf=r=>r.g?S.gen:D[r.i];
+// ---------- change the dish ----------
+const SUBS={vmince:{id:'vmince',g:'Beans, tofu & co',n:'Veggie mince',kw:['veggie mince'],p:'🌱'},smtofu:{id:'smtofu',g:'Beans, tofu & co',n:'Smoked tofu',kw:['smoked tofu'],p:'⬜'},vsaus:{id:'vsaus',g:'Beans, tofu & co',n:'Veggie sausages',kw:['veggie sausage'],p:'🌭'},kingoyster:{id:'kingoyster',g:'Vegetables',n:'King oyster mushrooms',kw:['king oyster mushroom'],p:'🍄'},vcheese:{id:'vcheese',g:'Eggs & dairy',n:'Vegan cheese',kw:['vegan cheese'],p:'🧀'},oatcream:{id:'oatcream',g:'Eggs & dairy',n:'Oat cream',kw:['oat cream'],p:'🥛'},oatmilk:{id:'oatmilk',g:'Eggs & dairy',n:'Oat milk',kw:['oat milk'],p:'🥛'},soyyog:{id:'soyyog',g:'Eggs & dairy',n:'Soy yoghurt',kw:['soy yoghurt'],p:'🥛'},flax:{id:'flax',g:'Eggs & dairy',n:'Flax eggs',kw:['flax egg'],p:'🌾'},vmayo:{id:'vmayo',g:'Sauces & pantry',n:'Vegan mayo',kw:['vegan mayo'],p:'🥚'},gyog:{id:'gyog',g:'Eggs & dairy',n:'Greek yoghurt',kw:['greek yoghurt'],p:'🥛'}};
+const item=id=>CI[id]||SUBS[id];
+const PROT=['chicken','steak','mince','pork','sausage','bacon','lamb','salmon','whitefish','prawns','tuna','tofu','chickpeas','lentils','halloumi','eggs'];
+const PROTSET=new Set([...MEAT,...FISH,'tofu','tempeh','chickpeas','lentils','blackbeans','kidneybeans','whitebeans','halloumi']);
+const COOK={chicken:'Cook chicken 6 to 8 minutes until there is no pink inside.',wings:'Roast wings 35 to 40 minutes.',turkey:'Cook turkey 6 to 8 minutes until cooked through.',steak:'Beef: 2 to 3 minutes per side in a very hot pan, then rest it.',mince:'Brown the mince 5 to 6 minutes, breaking it up.',pork:'Cook pork 6 to 8 minutes until cooked through.',sausage:'Fry sausages slowly 10 to 12 minutes.',bacon:'Fry bacon until crispy.',lamb:'Lamb: 3 to 4 minutes per side, pink inside is fine.',salmon:'Salmon only needs 3 to 4 minutes per side, so add it later than meat.',whitefish:'White fish needs only 3 minutes per side and breaks easily.',prawns:'Prawns need just 2 to 3 minutes, until pink.',tuna:'Canned tuna is already cooked: just stir it in at the end.',tofu:'Pat the tofu dry, cut into cubes and fry until golden before adding it.',smtofu:'Smoked tofu just needs to be fried golden.',chickpeas:'Chickpeas are already cooked: drain them and warm them through.',lentils:'Canned lentils just need warming; dried red lentils cook in 15 minutes.',halloumi:'Fry halloumi slices until golden and add at the very end.',eggs:'Cook the eggs separately (fried or soft-boiled) and put them on top.',vmince:'Veggie mince cooks like real mince, about 5 minutes.',vsaus:'Fry veggie sausages about 8 minutes.',kingoyster:'Slice the mushrooms and fry until brown.'};
+const stdAmt=it=>{const g=it.g,id=it.id;
+ if(g==='Meat')return id==='bacon'||id==='ham'||id==='chorizo'||id==='salami'?'100 g':'300 g';
+ if(g==='Fish & seafood')return ['tuna','sardines'].includes(id)?'1 can':'250 g';
+ if(g==='Beans, tofu & co')return ['tofu','tempeh','smtofu','vmince'].includes(id)?'250 g':id==='vsaus'?'4':'1 can';
+ if(id==='eggs')return '4';if(id==='flax')return '2';
+ if(g==='Eggs & dairy')return ['cream','milk','oatcream','oatmilk'].includes(id)?'150 ml':['yoghurt','soyyog','gyog','quark'].includes(id)?'150 g':id==='butter'?'2 tbsp':'100 g';
+ if(g==='Vegetables')return it.l?'2 handfuls':['garlic'].includes(id)?'2 cloves':['chilli','ginger'].includes(id)?'1':'300 g';
+ if(g==='Fruit')return '2';
+ if(g==='Pasta, rice & bread')return ({pasta:'200 g',noodles:'2 portions',rice:'150 g',risottorice:'160 g',couscous:'150 g',bulgur:'150 g',quinoa:'150 g',gnocchi:'500 g',polenta:'150 g',tortillas:'6',pita:'4',naan:'2',bread:'4 slices',baguette:'1',puffpastry:'1 sheet',pizzadough:'1 ball'}[id]||'200 g');
+ if(g==='Herbs & spices')return ['cumin','paprika','curry','cinnamon','turmeric','chilliflakes','saffron','vanilla'].includes(id)?'1 tsp':'1 handful';
+ if(g==='Nuts & seeds')return '1 handful';
+ return ['coconutmilk','passata','cannedtomato','stock'].includes(id)?'400 ml':'2 tbsp'};
+const kwRe=it=>new RegExp('\\b('+it.kw.map(k=>esc(k.replace(/(es|s)$/,''))).join('|')+')(es|s)?\\b','gi');
+const cut=s=>s.replace(/^./,c=>c.toUpperCase());
+function wordSwap(t,from,to){
+  const nm=to.n.toLowerCase();
+  let r=t.replace(kwRe(from),m=>/^[A-Z]/.test(m)?cut(nm):nm);
+  if(PROTSET.has(from.id)||PROTSET.has(to.id))r=r.replace(new RegExp('('+esc(nm)+') (breasts?|thighs?|fillets?|escalopes?|steaks?|shoulder)','gi'),'$1');
+  return r;
+}
+function lineItems(line){return [...CAT,...Object.values(SUBS)].map(it=>{const m=line.match(new RegExp('\\b('+it.kw.map(k=>esc(k.replace(/(es|s)$/,''))).join('|')+')','i'));return m?{it,ix:m.index,len:m[0].length}:null}).filter(Boolean).sort((a,b)=>a.ix-b.ix||b.len-a.len)}
+function curDish(){const r=S.rank[S.pick],x=dishOf(r);if(!S.mod)return x;return{...x,n:S.mod.n,i:S.mod.i,s:S.mod.s,tip:x.tip}}
+function startMod(){if(!S.mod){const x=dishOf(S.rank[S.pick]);S.mod={n:x.n,i:[...x.i],s:[...x.s],log:[],tips:[],hist:[]}}S.mod.hist.push(JSON.stringify({n:S.mod.n,i:S.mod.i,s:S.mod.s,log:S.mod.log,tips:S.mod.tips}));if(S.mod.hist.length>20)S.mod.hist.shift()}
+// swap item `from` (found in line li) for `to` everywhere
+function doSwap(li,from,to,silent){
+  const M=S.mod,line=M.i[li];
+  const grams=/^\s*\d+(\.\d+)?\s*(g|kg|ml)\b/i.test(line);
+  const tail=line.includes(',')?line.slice(line.indexOf(',')):'';
+  const sameKind=from&&(from.g===to.g);
+  if(!from)M.i[li]=`${stdAmt(to)} ${to.n.toLowerCase()} (instead of ${line.replace(/^[\d.\/ ]+(g|ml|tbsp|tsp)?\s*/,'')})`;
+  else if(grams||sameKind)M.i[li]=wordSwap(line,from,to);
+  else M.i[li]=`${stdAmt(to)} ${to.n.toLowerCase()}${PROTSET.has(from.id)?'':tail}`;
+  const dd=t=>t.replace(/\b([\w ]+?) or \1\b/gi,'$1');M.i[li]=dd(M.i[li]);
+  if(from){M.s=M.s.map(s=>dd(wordSwap(s,from,to)));const nn=wordSwap(M.n,from,to);if(nn!==M.n)M.n=nn;else if(!silent&&(PROTSET.has(from.id)||PROTSET.has(to.id)))M.n=M.n.replace(/ \(with .*\)$/,'')+` (with ${to.n.toLowerCase()})`}
+  if(COOK[to.id])M.tips.push({id:to.id,t:COOK[to.id]});
+  if(!silent)M.log.push(`${from?from.n:line} → ${to.n}`);
+}
+function leaveOut(li){const M=S.mod,line=M.i[li],f=lineItems(line)[0];M.i.splice(li,1);M.log.push('no '+(f?f.it.n.toLowerCase():line));if(f)M.tips.push(`You left out the ${f.it.n.toLowerCase()}: just skip it where the steps mention it.`)}
+function protLine(){const M=S.mod;let best=null;M.i.forEach((l,li)=>{const f=lineItems(l).find(o=>PROTSET.has(o.it.id)||o.it.id==='eggs'||['vmince','smtofu','vsaus'].includes(o.it.id));if(f&&(!best||(best.f.it.id==='eggs'&&f.it.id!=='eggs')))best={li,f}});return best}
+function swapProtein(id){
+  const to=item(id),b=protLine();startMod();
+  if(b){if(b.f.it.id===id)return;doSwap(b.li,b.f.it,to)}
+  else{S.mod.i.unshift(`${stdAmt(to)} ${to.n.toLowerCase()}`);S.mod.s.splice(Math.max(0,S.mod.s.length-1),0,`Cook the ${to.n.toLowerCase()} separately and stir it in (or put it on top). ${COOK[id]||''}`);S.mod.log.push('added '+to.n.toLowerCase())}
+}
+const VEG_SUB={chicken:'tofu',wings:'tofu',turkey:'tofu',pork:'tofu',veal:'tofu',duck:'tofu',steak:'halloumi',lamb:'halloumi',mince:'vmince',bacon:'smtofu',ham:'smtofu',chorizo:'smtofu',salami:'smtofu',sausage:'vsaus',salmon:'tofu',whitefish:'tofu',tuna:'chickpeas',prawns:'kingoyster',mussels:'kingoyster',squid:'kingoyster',smokedsalmon:'smtofu',sardines:'capers',surimi:'tofu'};
+const VEGAN_SUB={eggs:'flax',butter:'oliveoil',milk:'oatmilk',cream:'oatcream',yoghurt:'soyyog',quark:'soyyog',honey:'maple',mayo:'vmayo',halloumi:'smtofu'};
+['feta','mozzarella','parmesan','cheddar','gruyere','goatcheese','ricotta','mascarpone','bluecheese','raclette','creamcheese','brie'].forEach(k=>VEGAN_SUB[k]='vcheese');
+function subAll(map,label){
+  startMod();let n=0;
+  for(let li=0;li<S.mod.i.length;li++){for(const f of lineItems(S.mod.i[li])){const t=map[f.it.id];if(t){doSwap(li,f.it,item(t),1);n++;break}}}
+  const fix=[[/chicken stock|beef stock|fish stock/gi,'vegetable stock'],[/fish sauce/gi,'soy sauce'],[/Worcestershire sauce/gi,'soy sauce'],...(label==='vegan'?[[/ \+ \d+ extra yolks?/gi,''],[/, yolks?/gi,''],[/egg yolks?/gi,'flax egg']]:[])];
+  const dd=t=>t.replace(/\b([\w ]+?) or \1\b/gi,'$1');S.mod.i=S.mod.i.map(dd);
+  S.mod.i=S.mod.i.map(l=>fix.reduce((a,[r,v])=>a.replace(r,v),l));S.mod.s=S.mod.s.map(l=>fix.reduce((a,[r,v])=>a.replace(r,v),l));
+  if(label==='vegan'&&S.mod.i.some(l=>/flax egg/i.test(l)))S.mod.tips.push('Flax egg: mix 1 tbsp ground flaxseed with 3 tbsp water per egg and wait 5 minutes. Works in doughs and batters. Instead of a fried egg on top, use scrambled tofu.');
+  S.mod.log.push(n?'made it '+label:label+' already');if(n&&!S.mod.n.includes('('+label+')'))S.mod.n=S.mod.n.replace(/ \((vegetarian|vegan)\)$/,'')+` (${label})`;
+}
+const TW={
+ veg:()=>subAll(VEG_SUB,'vegetarian'),
+ vegan:()=>{subAll({...VEG_SUB,...VEGAN_SUB},'vegan')},
+ spicy:()=>{startMod();S.mod.i.push('1 fresh chilli, chopped (or 1 tsp chilli flakes)');S.mod.s.splice(1,0,'For more heat: fry the chilli with the first ingredients. Add more at the end if you dare.');S.mod.log.push('spicier')},
+ mild:()=>{startMod();const r=/(\d+(?:\.\d+)?\s*)?(dried |fresh )?(chill(i|ies)( flakes)?|jalapeño|scotch bonnet|sriracha|cayenne)/gi;S.mod.i=S.mod.i.map(l=>l.replace(r,'a pinch of sweet paprika')).filter((l,k,a)=>a.indexOf(l)===k);S.mod.s=S.mod.s.map(l=>l.replace(/chilli flakes|chillies|chilli oil|chilli|sriracha|jalapeño/gi,'paprika'));if(S.mod.i.some(l=>/gochujang|curry paste|chilli bean|harissa/i.test(l)))S.mod.tips.push('Use only half of the chilli paste or curry paste.');S.mod.log.push('milder')},
+ cheese:()=>{startMod();S.mod.i.push('80 g grated cheese (cheddar, Gruyère or mozzarella)');S.mod.s.push('Cheese time: sprinkle the cheese on top and melt it under the oven grill for 3 minutes (or just let it melt on the hot food).');S.mod.log.push('cheesier')},
+ light:()=>{startMod();const L=[['cream','gyog'],['mascarpone','gyog'],['butter','oliveoil']];let n=0;for(let li=0;li<S.mod.i.length;li++)for(const f of lineItems(S.mod.i[li])){const t=L.find(z=>z[0]===f.it.id);if(t){doSwap(li,f.it,item(t[1]),1);n++;break}}S.mod.i=S.mod.i.map(l=>l.replace(/^(\d+) tbsp olive oil/i,(m,a)=>Math.max(1,Math.ceil(a/2))+' tbsp olive oil'));S.mod.tips.push('Lighter: use half the oil and fill up with extra vegetables or salad.');S.mod.log.push(n?'lighter':'lighter (less oil, more veg)')},
+ quick:()=>{startMod();S.mod.tips.push('Faster: use ready-cooked rice, canned beans, frozen chopped onions or pre-cut vegetables, and cook pasta in a kettle-boiled water.');S.mod.log.push('quick tips')}
+};
+
+function finish(){
+  S.rank=D.map((x,i)=>({i,...score(x,S.a)})).filter(r=>r.s>-500).sort((p,q)=>q.s-p.s).map(r=>({i:r.i,why:r.why}));
+  if(!S.rank.length){S.rank=D.map((x,i)=>({i,s:Math.random()})).sort((p,q)=>q.s-p.s).map(r=>({i:r.i,why:[]}));S.none=1}else S.none=0;
+  S.gen=invent(S.a);
+  if(S.gen){const W=(S.a.want||[]).filter(id=>CI[id]&&allowedPick(id,S.a));const best=S.rank[0]&&!S.none?D[S.rank[0].i].has.filter(id=>W.includes(id)).length:0;const need=Math.min(3,W.length);const g={g:1,why:['the chef made it up from what you picked: '+S.gen.has.map(id=>CI[id].n.toLowerCase()).join(', ')]};
+    if(S.none){S.rank=[g,...S.rank];S.none=0}else S.rank.splice(best>=need?1:0,0,g)}
+  S.pick=0;S.done=[];S.mod=null;S.step=act().length;spin(showRes);
+}
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function afterLand(){badge('first');const r=S.rank[S.pick];if(r&&r.g)badge('chef');const x=r?dishOf(r):null;if(x)seenCuisine(x.c)}
+function spin(done){
+  plate();$('q').hidden=true;$('crave').hidden=true;const R=$('res');R.hidden=false;
+  if(RM){done();confetti();SFX.tada();afterLand();return}
+  const target=dishOf(S.rank[S.pick]);
+  R.innerHTML=`<div class="slot"><p class="kicker">The chef is cooking up your answer…</p><div class="dish spinning"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#eadfd9" stroke-width="2"/><circle cx="100" cy="100" r="74" fill="none" stroke="#f0e4de" stroke-width="3"/></svg><span id="sp"></span></div><h2 id="sn"></h2><p class="note">Drumroll please…</p></div>`;
+  window.scrollTo({top:0});
+  let k=0,delay=60;
+  const tick=()=>{
+    const x=k>=16?target:D[Math.floor(Math.random()*D.length)];
+    $('sp').textContent=x.p;$('sn').textContent=x.n;SFX.tick();
+    if(k++>=16){setTimeout(()=>{done();confetti();SFX.tada();afterLand()},550);return}
+    delay*=1.17;setTimeout(tick,delay);
+  };tick();
+}
+function confetti(){
+  if(RM)return;
+  const box=document.createElement('div');box.className='conf';box.setAttribute('aria-hidden','true');
+  const C=['#c7361d','#f2b632','#2e8b57','#2a6fdb','#ff7fa8'],F=['🍕','🧀','🍝','🥑','🌮','🍔'];
+  box.innerHTML=Array.from({length:46},(_,j)=>{const f=j%5===0;return `<i style="left:${Math.random()*100}%;animation-delay:${(Math.random()*.6).toFixed(2)}s;animation-duration:${(1.8+Math.random()*1.4).toFixed(2)}s;${f?'':'background:'+C[j%5]}" class="${f?'pic':''}">${f?F[j%6]:''}</i>`}).join('');
+  document.body.appendChild(box);setTimeout(()=>box.remove(),3600);
+}
+function toast(t){const b=$('toast');b.textContent=t;b.hidden=false;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');clearTimeout(toast.h);toast.h=setTimeout(()=>b.hidden=true,1800)}
+function openSwap(li){
+  const box=$('swapbox'),line=curDish().i[li],f=lineItems(line)[0],cur=f?f.it:null;
+  const ok=c=>allowedPick(c.id,S.a)&&(!cur||c.id!==cur.id);
+  const same=cur?CAT.filter(c=>c.g===cur.g&&ok(c)):CAT.filter(ok).slice(0,15);
+  box.dataset.li=li;box.hidden=false;
+  box.innerHTML=`<p><b>Change “${line}”</b> ${cur?`(${cur.n.toLowerCase()})`:''}</p><input id="swsrch" type="search" placeholder="Search anything to use instead…" autocomplete="off"><div class="opts small" id="swl">${same.map(c=>`<button class="opt" data-sw="${c.id}"><span class="pic">${c.p}</span><span class="lab">${c.n}</span></button>`).join('')}</div><div class="nav"><button class="btn ghost" id="leaveout">Leave it out</button><button class="btn ghost" id="swapclose">Cancel</button></div>`;
+  $('swsrch').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();const L=v?CAT.filter(c=>ok(c)&&c.kw.some(k=>k.includes(v))):same;$('swl').innerHTML=L.slice(0,30).map(c=>`<button class="opt" data-sw="${c.id}"><span class="pic">${c.p}</span><span class="lab">${c.n}</span></button>`).join('')||'<p class="note">Nothing found.</p>'});
+  box.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+}
+
+// ---------- craving search ----------
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const SYN={ceci:'chickpeas',kichererbsen:'chickpeas',pois:'chickpeas',fagioli:'whitebeans',bohnen:'whitebeans',haricots:'greenbeans',pomodoro:'tomato',pomodori:'tomato',tomate:'tomato',tomaten:'tomato',pollo:'chicken',huhn:'chicken',poulet:'chicken',hahnchen:'chicken',manzo:'steak',rind:'steak',boeuf:'steak',funghi:'mushroom',pilze:'mushroom',champignons:'mushroom',patate:'potato',kartoffel:'potato',kartoffeln:'potato',pommes:'potato',zwiebel:'onion',cipolla:'onion',oignon:'onion',kase:'gruyere',formaggio:'parmesan',fromage:'gruyere',nudeln:'pasta',teigwaren:'pasta',pates:'pasta',reis:'rice',riz:'rice',riso:'rice',lachs:'salmon',saumon:'salmon',salmone:'salmon',spinat:'spinach',epinards:'spinach',spinaci:'spinach',karotte:'carrot',karotten:'carrot',ruebli:'carrot',carota:'carrot',randen:'beetroot',rande:'beetroot',rote:'beetroot',kurbis:'pumpkin',zucca:'pumpkin',lauch:'leek',speck:'bacon',schinken:'ham',prosciutto:'ham',ei:'eggs',eier:'eggs',uova:'eggs',oeufs:'eggs',crevetten:'prawns',gamberi:'prawns',thon:'tuna',tonno:'tuna',aglio:'garlic',knoblauch:'garlic',ail:'garlic',fisch:'whitefish',fish:'whitefish',pesce:'whitefish',beef:'steak',linsen:'lentils',lenticchie:'lentils',lentilles:'lentils',melanzane:'aubergine',zucchine:'courgette',peperoni:'pepper',paprika:'pepper',broccoli:'broccoli',blumenkohl:'cauliflower',kohl:'cabbage',wurst:'sausage',salsiccia:'sausage',lamm:'lamb',agnello:'lamb',ente:'duck',honig:'honey',miele:'honey',limone:'lemon',zitrone:'lemon',basilico:'basil',rosmarino:'rosemary',burro:'butter',panna:'cream',sahne:'cream',rahm:'cream',mais:'corn',erbsen:'peas',piselli:'peas',spargel:'asparagus',asparagi:'asparagus',fenchel:'fennel',finocchio:'fennel',tofu:'tofu',feta:'feta',mozzarella:'mozzarella',parmigiano:'parmesan',ricotta:'ricotta',gnocchi:'gnocchi',couscous:'couscous',quinoa:'quinoa',brot:'bread',pane:'bread',pain:'bread',kokos:'coconutmilk',cocco:'coconutmilk'};
+const KINDW={soup:['soup','suppe','zuppa','soupe','minestra','eintopf','stew','broth'],pasta:['pasta','spaghetti','noodles','nudeln','penne','lasagne','ravioli','tagliatelle'],curry:['curry','dal','masala'],tacos:['taco','tacos','wrap','wraps','burrito','quesadilla','fajita'],salad:['salad','salat','insalata','salade','bowl'],oven:['bake','baked','gratin','ofen','auflauf','roast','traybake','al forno'],frittata:['frittata','omelette','omelet','tortilla'],risotto:['risotto'],stirfry:['stir fry','stirfry','wok','fried rice']};
+const STOP=new Set(['e','ed','and','with','mit','und','con','de','du','la','le','the','a','al','alla','alle','di','und','et','au','aux','with','some','something','any','food','dish','mit','ohne']);
+function craveSearch(q){
+  const nq=norm(q);if(!nq)return null;
+  const toks=nq.split(' ').filter(t=>t&&!STOP.has(t));
+  const ids=new Set();toks.forEach(t=>{if(SYN[t])ids.add(SYN[t]);else{const c=CAT.find(it=>it.kw.some(k=>norm(k)===t||norm(k).replace(/(es|s)$/,'')===t.replace(/(es|s)$/,'')));if(c)ids.add(c.id)}});
+  toks.forEach(t=>{if(t.length<6||SYN[t])return;for(const [k,v] of Object.entries(SYN))if(k.length>=4&&t.includes(k))ids.add(v);CAT.forEach(it=>it.kw.forEach(w=>{const n=norm(w);if(n.length>=4&&!n.includes(' ')&&t.includes(n.replace(/(es|s)$/,'')))ids.add(it.id)}))});
+  let kind=null;for(const [k,ws] of Object.entries(KINDW))if(ws.some(w=>(' '+nq+' ').includes(' '+w+' ')||(w.length>=4&&toks.some(t=>t.length>w.length&&t.endsWith(w)))))kind=kind||k;
+  const res=D.map((x,i)=>{const nn=norm(x.n);let s=0;if(nn.includes(nq))s+=20;const hit=toks.filter(t=>nn.split(' ').some(w=>w===t||w.replace(/(es|s)$/,'')===t.replace(/(es|s)$/,'')));s+=hit.length*5;if(toks.length&&hit.length===toks.length)s+=6;const hi=[...ids].filter(id=>x.has.includes(id));s+=hi.length*3;if(ids.size&&hi.length===ids.size)s+=3;if(kind&&(x.k===({curry:'bowl',tacos:'bread',salad:'salad',oven:'oven',frittata:'plate',risotto:'plate',stirfry:'bowl'}[kind]||kind)))s+=2;return{i,s}}).filter(r=>r.s>=6).sort((a,b)=>b.s-a.s).slice(0,4);
+  return{toks,ids:[...ids],kind,res,q:q.trim()};
+}
+function craveInvent(c){
+  const want=[...c.ids];
+  const k=c.kind;
+  if(k==='risotto'&&!want.includes('risottorice'))want.push('risottorice');
+  if(k==='pasta'&&!want.some(id=>['pasta','noodles','gnocchi'].includes(id)))want.push('pasta');
+  if(k==='frittata'&&!want.includes('eggs'))want.push('eggs');
+  if(k==='tacos'&&!want.includes('tortillas'))want.push('tortillas');
+  if(!want.length)return null;
+  const kind={soup:'soup',pasta:'pasta',curry:'bowl',tacos:'bread',salad:'salad',oven:'oven',frittata:'plate',stirfry:'bowl'}[k]||'any';
+  const g=invent({want,kind,diet:'any',no:[],cuis:k==='stirfry'?'asia':'any',w:'any',ov:'any',mood:'any'});
+  if(g){if(!/\b(something|anything|etwas|qualcosa|quelque)\b/i.test(c.q))g.n=c.q.replace(/^./,ch=>ch.toUpperCase());g.tip='The chef made this up from what you typed. Taste as you go!'}
+  return g;
+}
+function showCrave(){
+  const v=$('cravein').value,c=craveSearch(v),box=$('craveres');
+  if(!c){box.innerHTML='';return}
+  const g=craveInvent(c);S.cr={c,g};
+  const items=c.res.map(r=>`<button class="crv" data-cd="${r.i}"><span class="pic">${D[r.i].p}</span><span>${D[r.i].n}<small>${D[r.i].t} min · ${LAB[D[r.i].d]}</small></span></button>`).join('');
+  box.innerHTML=(items?`<p class="note">${c.res[0].s>=20?'Found it!':'Closest dishes I know:'}</p>${items}`:`<p class="note">I don\u2019t know “${v.replace(/[<>&"]/g,'')}” yet${g?', but the chef can invent it':''}.</p>`)+(g&&!(c.res[0]&&c.res[0].s>=20)?`<button class="crv" data-cg="1"><span class="pic">${g.p}</span><span>Chef invents “${g.n.replace(/[<>&"]/g,'')}”<small>from ${g.has.map(id=>CI[id].n.toLowerCase()).join(', ')}</small></span></button>`:'')+`<p class="note"><a href="https://www.google.com/search?q=${encodeURIComponent('site:fooby.ch '+v)}" target="_blank" rel="noopener">Search “${v.replace(/[<>&"]/g,'')}” on Fooby</a></p>`;
+}
+function openCrave(r){badge('crave');
+  S.a={time:'999',hunger:'2',diet:'any',no:[],want:[],ppl:S.a.ppl||'2'};
+  const c=S.cr.c,others=c.res.map(z=>({i:z.i,why:['matches what you typed']}));
+  if(r.g){S.gen=S.cr.g;S.rank=[{g:1,why:['invented from what you typed']},...others]}
+  else{S.gen=S.cr.g;S.rank=[{i:r.i,why:['you were craving it']},...others.filter(z=>z.i!==r.i),...(S.gen?[{g:1,why:['invented from what you typed']}]:[])]}
+  S.none=0;S.pick=0;S.done=[];S.mod=null;S.step=act().length;spin(showRes);
+}
+// ---------- sounds ----------
+let AC=null,MUTE=false;try{MUTE=localStorage.getItem('dinnerMute')==='1'}catch(e){}
+function tone(f,d=0.08,type='sine',v=0.12,at=0){if(MUTE)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02)}catch(e){}}
+const SFX={tap:()=>tone(660,0.06,'triangle'),pick:()=>{tone(523,0.07,'triangle');tone(784,0.09,'triangle',0.12,0.06)},ban:()=>{tone(300,0.12,'sawtooth',0.06);tone(180,0.18,'sawtooth',0.06,0.1)},tick:()=>tone(900+Math.random()*300,0.03,'square',0.04),tada:()=>[523,659,784,1047].forEach((f,i)=>tone(f,0.25,'triangle',0.14,i*0.11)),pop:()=>tone(1200,0.05,'sine',0.1),alarm:()=>{for(let i=0;i<6;i++)tone(i%2?880:1175,0.18,'square',0.08,i*0.22)},swipeL:()=>tone(260,0.1,'triangle'),swipeR:()=>{tone(700,0.06,'triangle');tone(1050,0.1,'triangle',0.12,0.05)},badge:()=>[784,988,1319].forEach((f,i)=>tone(f,0.3,'sine',0.13,i*0.09))};
+// ---------- chef ----------
+function setMood(m){const c=$('chef');if(c){c.dataset.mood=m;c.classList.remove('bob');void c.offsetWidth;c.classList.add('bob')}}
+function say(t,m='happy'){const b=$('quip');if(!b)return;b.textContent=t;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');setMood(m)}
+const MOODQ={no:'sad',want:'yum'};const MOODV={hunger:{'3':'wow'},fl:{spicy:'wow',creamy:'yum'},time:{'15':'wow'},adv:{'2':'wow'},kind:{any:'wow'},diet:{vegan:'happy'}};
+// ---------- storage: cookbook + badges ----------
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const BADGES={first:['🍽️','First dinner','Got your first dinner idea'],swipe:['👆','Swiper','Finished a swipe round'],roulette:['🎰','Gambler','Let the roulette decide'],chef:['🧑‍🍳','Inventor','Let the chef invent a recipe'],tweak:['🔧','Remixer','Changed a recipe'],vegan:['🌱','Plant power','Made a dish vegan'],spicy:['🔥','Fire breather','Made something spicier'],fav:['❤️','Collector','Saved a dish to your cookbook'],cook:['👨‍🍳','Real chef','Finished cooking mode'],cook5:['🏆','Master chef','Cooked 5 dinners'],timer:['⏱️','On time','Used a cooking timer'],crave:['🔎','Craving detective','Found a dish by searching'],ban5:['🚫','Picky eater','Banned 5 or more foods'],basket10:['🧺','Big shopper','Picked 10+ ingredients'],world:['🌍','World tour','Got dishes from 4 different kitchens']};
+function badge(k){const got=LS.get('dinnerBadges',{});if(got[k]||!BADGES[k])return;got[k]=Date.now();LS.set('dinnerBadges',got);SFX.badge();const b=$('badge');b.innerHTML=`<span class="pic">${BADGES[k][0]}</span><span><b>Badge unlocked!</b><br>${BADGES[k][1]}</span>`;b.hidden=false;b.classList.remove('slide');void b.offsetWidth;b.classList.add('slide');clearTimeout(badge.h);badge.h=setTimeout(()=>b.hidden=true,3200);updMenu()}
+function seenCuisine(c){const s=LS.get('dinnerCuis',[]);if(c&&c!=='any'&&!s.includes(c)){s.push(c);LS.set('dinnerCuis',s)}if(s.length>=4)badge('world')}
+const book=()=>LS.get('dinnerBook',[]);
+function saveFav(x,rating){const b=book();const i=b.findIndex(e=>e.n===x.n);const e={n:x.n,p:x.p,t:x.t,d:x.d,rating:rating??(i>=0?b[i].rating:0),cooked:(i>=0?b[i].cooked:0),date:Date.now(),dish:{n:x.n,p:x.p,t:x.t,d:x.d,e:x.e,i:x.i,s:x.s,tip:x.tip||''}};if(i>=0)b[i]={...b[i],...e};else b.unshift(e);LS.set('dinnerBook',b.slice(0,60));updMenu()}
+const isFav=n=>book().some(e=>e.n===n);
+function updMenu(){const c=$('bookn');if(c){const n=book().length,g=Object.keys(LS.get('dinnerBadges',{})).length;c.textContent=`${n} saved · ${g}/${Object.keys(BADGES).length} badges`}}
+// ---------- swipe mode ----------
+let SW=null;
+function startSwipe(){const pool=[...D.keys()].sort(()=>Math.random()-0.5).slice(0,15);SW={pool,k:0,liked:[]};$('crave').hidden=true;$('q').hidden=true;$('res').hidden=true;$('swipe').hidden=false;$('book').hidden=true;drawSwipe();window.scrollTo({top:0})}
+function drawSwipe(){const x=D[SW.pool[SW.k]];$('swc').textContent=`${SW.k+1} / ${SW.pool.length} · ${SW.liked.length} liked`;
+ const card=$('swcard');card.style.transform='';card.className='swcard';
+ card.innerHTML=`<span class="pic big">${x.p}</span><h2>${x.n}</h2><p class="facts"><span><b>${x.t} min</b></span><span>${['easy','medium','a project'][x.e-1]}</span><span>${LAB[x.d]}</span></p><p class="note">${x.i.slice(0,4).map(l=>l.replace(/^[\d.\/ ]+(g|ml|tbsp|tsp|kg)?\s*/,'')).join(' · ')}…</p><span class="stamp yes">YUM</span><span class="stamp no">NAH</span>`}
+function swipeGo(like){const card=$('swcard');if(card.classList.contains('out'))return;card.classList.add('out',like?'r':'l');(like?SFX.swipeR:SFX.swipeL)();if(like)SW.liked.push(SW.pool[SW.k]);
+ setTimeout(()=>{SW.k++;if(SW.k>=SW.pool.length)endSwipe();else drawSwipe()},RM?0:260)}
+function endSwipe(){badge('swipe');$('swipe').hidden=true;
+ if(!SW.liked.length){toast('Nothing? Tough crowd! Here is a random one.');SW.liked=[Math.floor(Math.random()*D.length)]}
+ const L=[...SW.liked].sort(()=>Math.random()-0.5);S.a={time:'999',hunger:'2',diet:'any',no:[],want:[],ppl:S.a.ppl||'2'};S.gen=null;S.rank=L.map(i=>({i,why:['you swiped right on it']}));S.none=0;S.pick=0;S.done=[];S.mod=null;S.step=act().length;spin(showRes)}
+function initSwipeDrag(){const card=$('swcard');let x0=null,dx=0;
+ card.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;card.setPointerCapture(e.pointerId);card.style.transition='none'});
+ card.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;card.classList.toggle('lean-r',dx>40);card.classList.toggle('lean-l',dx<-40)});
+ const up=()=>{if(x0===null)return;x0=null;card.style.transition='';if(Math.abs(dx)>90)swipeGo(dx>0);else{card.style.transform='';card.classList.remove('lean-r','lean-l')}};
+ card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up)}
+// ---------- roulette ----------
+function roulette(){badge('roulette');S.a={time:'999',hunger:'2',diet:'any',no:[],want:[],ppl:S.a.ppl||'2'};S.gen=null;S.rank=[...D.keys()].sort(()=>Math.random()-0.5).slice(0,20).map(i=>({i,why:['pure luck! The roulette has spoken']}));S.none=0;S.pick=0;S.done=[];S.mod=null;S.step=act().length;$('crave').hidden=true;spin(showRes)}
+// ---------- cookbook view ----------
+function showBook(){['crave','q','res','swipe'].forEach(i=>$(i).hidden=true);const B=book(),G=LS.get('dinnerBadges',{});const v=$('book');v.hidden=false;
+ v.innerHTML=`<h2>My cookbook</h2>${B.length?B.map((e,k)=>`<button class="crv" data-bk="${k}"><span class="pic">${e.p}</span><span>${e.n}<small>${'★'.repeat(e.rating||0)}${'☆'.repeat(5-(e.rating||0))} · cooked ${e.cooked||0}×</small></span></button>`).join(''):'<p class="note">Nothing saved yet. Tap ♥ on a dish you like.</p>'}
+ <h2 style="margin-top:28px">Badges</h2><div class="badges">${Object.entries(BADGES).map(([k,[p,n,d]])=>`<div class="bdg${G[k]?' got':''}"><span class="pic">${G[k]?p:'🔒'}</span><b>${n}</b><small>${d}</small></div>`).join('')}</div>
+ <div class="nav"><button class="btn" id="bookback">Back to start</button></div>`;window.scrollTo({top:0})}
+// ---------- cooking mode ----------
+let CK=null;
+function startCook(){const x=curDish();CK={x,k:0,timers:[]};$('cook').hidden=false;document.body.style.overflow='hidden';drawCook();say&&0}
+function stepTimer(t){const m=t.match(/(\d+)(?:\s*(?:to|-|–)\s*(\d+))?\s*(?:minutes?|mins?)\b/i);if(!m)return null;return +(m[2]||m[1])}
+function drawCook(){const {x,k}=CK,st=x.s[k],mins=stepTimer(st);
+ $('cookbody').innerHTML=`<p class="cstep">Step ${k+1} of ${x.s.length}</p><div class="dots">${x.s.map((_,j)=>`<i class="${j<k?'d':j===k?'c':''}"></i>`).join('')}</div><p class="ctext">${st}</p>${mins?`<button class="btn" id="ctimer">⏱ Start a ${mins} min timer</button>`:''}`;
+ $('cprev').disabled=k===0;$('cnext').textContent=k===x.s.length-1?'Done! 🎉':'Next step';drawTimers()}
+function drawTimers(){const T=CK.timers.filter(t=>!t.gone);$('ctimers').innerHTML=T.map((t,j)=>{const left=Math.max(0,Math.round((t.end-Date.now())/1000));return `<span class="tmr${left===0?' ring':''}">⏱ ${t.label}: ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} <button data-tx="${CK.timers.indexOf(t)}" aria-label="Stop timer">✕</button></span>`}).join('')}
+setInterval(()=>{if(!CK||$('cook').hidden)return;let ring=false;CK.timers.forEach(t=>{if(!t.gone&&!t.rang&&Date.now()>=t.end){t.rang=true;ring=true;toast(`⏰ ${t.label} is done!`)}});if(ring)SFX.alarm();drawTimers()},1000);
+function finishCook(){const x=CK.x;$('cookbody').innerHTML=`<p class="ctext" style="text-align:center"><span class="pic" style="font-size:72px">${x.p}</span><br><b>Bon appétit, chef!</b></p><p class="note" style="text-align:center">How was it? Rate it for your cookbook:</p><div class="stars">${[1,2,3,4,5].map(n=>`<button data-star="${n}" aria-label="${n} stars">☆</button>`).join('')}</div>`;$('cnext').textContent='Close';$('cprev').disabled=true;CK.done=1;confetti();SFX.tada();badge('cook');const c=(LS.get('dinnerCooked',0)|0)+1;LS.set('dinnerCooked',c);if(c>=5)badge('cook5')}
+function showRes(stay){
+  plate();$('crave').hidden=true;$('swipe').hidden=true;$('book').hidden=true;
+  $('q').hidden=true;const R=$('res');R.hidden=false;
+  const r=S.rank[S.pick],x=curDish(),ppl=+S.a.ppl,f=ppl/2;
+  const why=r.why.length?r.why.join(', '):'the closest match to your answers';
+  const alts=S.rank.slice(S.pick+1,S.pick+3);
+  const nos=(S.a.no||[]).map(k=>NOL[k]);
+  R.innerHTML=`<div class="dish"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#eadfd9" stroke-width="2"/><circle cx="100" cy="100" r="74" fill="none" stroke="#f0e4de" stroke-width="3"/></svg><span>${x.p}</span></div>
+  ${S.none?'<p class="tip">Nothing fits every answer, so here is a random idea. Try crossing out fewer things.</p>':''}
+  <p class="kicker">${S.pick===0?'The chef has spoken! Tonight you make':['Plan B, and it\u2019s a good one','Okay, okay, how about','Fine, picky eater. Try','Last offer from the chef (just kidding)'][S.pick%4]}</p>
+  <h2>${x.n}</h2>${x.gen?'<p class="tag">Chef\u2019s own creation</p>':''}
+  <p class="facts"><span>Time <b>about ${x.t} min</b></span><span>Effort <b>${['easy','medium','a project'][x.e-1]}</b></span><span>For <b>${ppl} ${ppl===1?'person':'people'}</b></span><span><b>${LAB[x.d][0].toUpperCase()+LAB[x.d].slice(1)}</b></span></p>
+  <p class="why">Why this one: ${why}.${nos.length?` No ${nos.join(', no ')}.`:''}</p>
+  <div class="nav top"><button class="btn" id="cookgo">👨‍🍳 Start cooking mode</button><button class="btn ghost${isFav(x.n)?' faved':''}" id="fav">${isFav(x.n)?'♥ Saved':'♡ Save to my cookbook'}</button></div>
+  <h3>What you need</h3>
+  <ul class="ing">${x.i.map((l,k)=>`<li><span>${scale(l,f)}</span><button class="swapb" data-ii="${k}" aria-label="Change this ingredient">swap</button></li>`).join('')}</ul>
+  <div id="swapbox" hidden></div>
+  <h3>Almost perfect? Change it</h3>
+  <p class="note" style="margin-top:-4px">Tap <b>swap</b> next to any ingredient above, or use a quick change. The shopping list and the steps change with it.</p>
+  <div class="tweaks">${[['veg','🥕','Make it vegetarian'],['vegan','🌱','Make it vegan'],['spicy','🌶️','Spicier'],['mild','🍼','Milder'],['cheese','🧀','Cheesier'],['light','🥗','Lighter'],['quick','⚡','Faster tips']].map(([k,p,l])=>`<button class="tw" data-tw="${k}"><span class="pic">${p}</span>${l}</button>`).join('')}</div>
+  <p class="note" style="margin:14px 0 6px">Swap the meat or fish for:</p>
+  <div class="tweaks">${PROT.map(id=>`<button class="tw" data-pr="${id}"><span class="pic">${CI[id].p}</span>${CI[id].n.split('/')[0]}</button>`).join('')}</div>
+  ${S.mod&&S.mod.log.length?`<p class="changes"><b>Your changes:</b> ${S.mod.log.join(', ')}. <a id="undo">Undo last</a> · <a id="resetmod">Back to the original</a></p>`:''}
+  <h3>How to make it</h3>
+  <p class="note" style="margin-top:-4px">Tap a step when you have done it.</p>
+  <ol class="steps">${x.s.map((st,k)=>`<li data-k="${k}" class="${S.done.includes(k)?'done':''}">${st}</li>`).join('')}</ol>
+  ${x.tip?`<p class="tip"><b>Tip:</b> ${x.tip}</p>`:''}
+  ${(()=>{if(!S.mod)return '';const all=x.i.join(' ');const T=[...new Set(S.mod.tips.filter(o=>typeof o==='string'||!o.id||kwRe(item(o.id)).test(all)).map(o=>typeof o==='string'?o:o.t))];return T.length?`<p class="tip"><b>For your changes:</b> ${T.join(' ')}</p>`:''})()}
+  <p class="more">Want a different version? <a href="https://www.google.com/search?q=${encodeURIComponent('site:fooby.ch '+x.n.replace(/\(.*?\)/g,''))}" target="_blank" rel="noopener">Find ${x.gen?'similar':'this'} on Fooby</a></p>
+  <div class="nav"><button class="btn" id="another">${S.pick+1<S.rank.length?'Nah, spin again':'Back to the first idea'}</button><button class="btn ghost" id="again">Start over</button></div>
+  ${alts.length?`<p class="alts note">Also good for you: ${alts.map((a,j)=>`<a data-j="${S.pick+1+j}">${dishOf(a).n}</a>`).join(' or ')}.</p>`:''}`;
+  if(!stay)window.scrollTo({top:0});
+}
+$('mute').textContent=MUTE?'🔇':'🔊';
+$('mute').addEventListener('click',()=>{MUTE=!MUTE;LS.set('dinnerMute',MUTE?1:0);try{localStorage.setItem('dinnerMute',MUTE?'1':'0')}catch(e){}$('mute').textContent=MUTE?'🔇':'🔊';if(!MUTE)SFX.pop()});
+$('m-swipe').addEventListener('click',()=>{SFX.tap();startSwipe()});
+$('m-roul').addEventListener('click',()=>{SFX.tap();roulette()});
+$('m-book').addEventListener('click',()=>{SFX.tap();showBook()});
+$('swyes').addEventListener('click',()=>swipeGo(true));$('swno').addEventListener('click',()=>swipeGo(false));$('swdone').addEventListener('click',endSwipe);
+addEventListener('keydown',e=>{if($('swipe').hidden)return;if(e.key==='ArrowRight')swipeGo(true);if(e.key==='ArrowLeft')swipeGo(false)});
+initSwipeDrag();
+$('book').addEventListener('click',e=>{if(e.target.id==='bookback'){$('book').hidden=true;S.step=0;showQ();return}const b=e.target.closest('[data-bk]');if(!b)return;const en=book()[+b.dataset.bk],d=D.find(z=>z.n===en.n);S.a={time:'999',hunger:'2',diet:'any',no:[],want:[],ppl:S.a.ppl||'2'};if(d){S.gen=null;S.rank=[{i:D.indexOf(d),why:['from your cookbook']}]}else{S.gen={...en.dish,x:[],has:[],gen:1,c:'any',f:2};S.rank=[{g:1,why:['from your cookbook']}]}S.pick=0;S.done=[];S.mod=null;S.step=act().length;$('book').hidden=true;showRes()});
+$('cclose').addEventListener('click',()=>{$('cook').hidden=true;document.body.style.overflow=''});
+$('cprev').addEventListener('click',()=>{if(CK.k>0){CK.k--;SFX.tap();drawCook()}});
+$('cnext').addEventListener('click',()=>{if(CK.done){$('cook').hidden=true;document.body.style.overflow='';return}if(CK.k<CK.x.s.length-1){CK.k++;SFX.tap();drawCook()}else finishCook()});
+$('cook').addEventListener('click',e=>{const t=e.target;if(t.id==='ctimer'){const m=stepTimer(CK.x.s[CK.k]);CK.timers.push({label:'Step '+(CK.k+1),end:Date.now()+m*60000});badge('timer');SFX.pick();drawTimers();toast(`Timer started: ${m} min`)}else if(t.dataset.tx){CK.timers[+t.dataset.tx].gone=true;drawTimers()}else if(t.dataset.star){const n=+t.dataset.star;document.querySelectorAll('.stars button').forEach((b,i)=>b.textContent=i<n?'★':'☆');const b=book();const i=b.findIndex(z=>z.n===CK.x.n);saveFav(CK.x,n);const b2=book();const j=b2.findIndex(z=>z.n===CK.x.n);b2[j].cooked=(b2[j].cooked||0)+1;LS.set('dinnerBook',b2);SFX.pop();toast(n>=4?'Yesss! Saved to your cookbook ♥':'Saved. Next time it will be better!')}});
+updMenu();
+$('craveform').addEventListener('submit',e=>{e.preventDefault();showCrave()});
+let crT;$('cravein').addEventListener('input',()=>{clearTimeout(crT);crT=setTimeout(showCrave,350)});
+$('craveres').addEventListener('click',e=>{const b=e.target.closest('.crv');if(!b)return;openCrave(b.dataset.cg?{g:1}:{i:+b.dataset.cd})});
+const adv=()=>{if(S.step<act().length-1){S.step++;showQ()}else finish()};
+$('opts').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  const q=act()[S.step],v=b.dataset.v;
+  if(q.pick){const L=S.a.want||[];const on=!L.includes(v);S.a.want=on?[...L,v]:L.filter(z=>z!==v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(on){SFX.pick();setMood('yum');const t=$('quip');t.textContent=['Into the basket: ','Yum, ','Ooh, ','Nice, '][Math.floor(Math.random()*4)]+CI[v].n.toLowerCase()+'!';t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}pickInfo();if((S.a.want||[]).length>=10)badge('basket10');return}
+  if(q.multi){const L=S.a[q.k]||[];S.a[q.k]=L.includes(v)?L.filter(z=>z!==v):[...L,v];if(!L.includes(v)){SFX.ban();setMood('sad');const b=$('quip');b.textContent='Out the window! '+NOL[v]+' banned.';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}showQ();return}
+  S.a[q.k]=v;SFX.tap();quip(q.k,v);if(q.k==='cuis')seenCuisine(v);
+  if(q.k==='diet'&&v!=='meat')delete S.a.mt;
+  adv();
+});
+$('next').addEventListener('click',()=>{const q=act()[S.step];if(!S.a[q.k])S.a[q.k]=[];if(q.pick){quip('want','');adv();return}const n=S.a[q.k].length;quip('no',n?'':'x');if(n>=5)badge('ban5');if(!n){setMood('wow');$('quip').textContent='You eat everything? Legend.'}adv()});
+$('back').addEventListener('click',()=>{if(S.step>0){S.step--;showQ()}});
+$('res').addEventListener('click',e=>{
+  const li=e.target.closest('ol.steps li');
+  if(li){const k=+li.dataset.k;S.done=S.done.includes(k)?S.done.filter(v=>v!==k):[...S.done,k];li.classList.toggle('done');if(S.done.length===curDish().s.length){confetti();const t=document.createElement('p');t.className='tip';t.innerHTML='<b>Bon appétit!</b> You did it, chef. Now eat it before it gets cold.';li.parentNode.after(t)}return}
+  if(e.target.id==='fav'){const x=curDish();if(isFav(x.n)){LS.set('dinnerBook',book().filter(z=>z.n!==x.n));toast('Removed from cookbook')}else{saveFav(x);badge('fav');SFX.pick();toast('♥ Saved to your cookbook')}updMenu();showRes(true);return}
+  if(e.target.id==='cookgo'){startCook();return}
+  if(e.target.id==='another'){S.pick=S.pick+1<S.rank.length?S.pick+1:0;S.done=[];S.mod=null;spin(showRes)}
+  else if(e.target.id==='again'){S={step:0,a:{},rank:[],pick:0,done:[]};$('cravein').value='';$('craveres').innerHTML='';showQ();say('Hello again! What are we cooking?','happy')}
+  else if(e.target.dataset.j){S.pick=+e.target.dataset.j;S.done=[];S.mod=null;showRes()}
+  else{const t=e.target.closest('[data-tw],[data-pr],[data-ii],[data-sw],#leaveout,#undo,#resetmod,#swapclose');if(!t)return;
+   const keep=()=>{const y=document.querySelector('.tweaks')?.offsetTop;S.done=[];showRes(true);};
+   if(t.dataset.tw){TW[t.dataset.tw]();badge('tweak');if(t.dataset.tw==='vegan')badge('vegan');if(t.dataset.tw==='spicy')badge('spicy');SFX.pick();keep();toast(t.textContent.trim()+' ✓')}
+   else if(t.dataset.pr){swapProtein(t.dataset.pr);badge('tweak');SFX.pick();keep();toast('Now with '+CI[t.dataset.pr].n.toLowerCase()+'!')}
+   else if(t.dataset.ii!==undefined)openSwap(+t.dataset.ii);
+   else if(t.dataset.sw){const li=+$('swapbox').dataset.li;startMod();const f=lineItems(S.mod.i[li])[0];doSwap(li,f?f.it:null,item(t.dataset.sw));badge('tweak');SFX.pick();keep();toast('Swapped!')}
+   else if(t.id==='leaveout'){startMod();leaveOut(+$('swapbox').dataset.li);keep();toast('Gone!')}
+   else if(t.id==='swapclose'){$('swapbox').hidden=true}
+   else if(t.id==='undo'){const o=S.mod.hist.pop();if(o){Object.assign(S.mod,JSON.parse(o))}else S.mod=null;keep()}
+   else if(t.id==='resetmod'){S.mod=null;keep()}}
+});
+function start(d){
+  if(d&&d.a){S={step:0,a:{},rank:[],pick:0,done:[],...d}}
+  if(S.step>=act().length&&S.rank.length)showRes();else{S.step=Math.min(S.step,act().length-1);showQ()}
+}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
